@@ -14,11 +14,10 @@ const output = path.resolve(
    width needs a query paired with the matching data attribute. rem keeps the thresholds font-scalable. */
 function generateRules(): string {
   /* The list threshold stacks items; the pair threshold stacks text within each item.
-     When both match, the pair variables override the list's subgrid/icon layout. */
-  return layoutItemMinWidths
+     Generate all list rules before pair rules so the pair layout wins at any combination of thresholds. */
+  const listRules = layoutItemMinWidths
     .map(
-      (width) =>
-        `@container kvds-description-list (width < calc(${width}rem / 16)) {
+      (width) => `@container kvds-description-list (width < calc(${width}rem / 16)) {
   .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal'] {
     --kvdsc-description-list-stacked-columns: minmax(0, 1fr);
     --kvdsc-description-list-item-columns: subgrid;
@@ -30,7 +29,13 @@ function generateRules(): string {
     grid-template-columns: fit-content(50%) minmax(0, 1fr);
     column-gap: var(--kvdsc-description-list-pair-gap);
   }
+}`,
+    )
+    .join('\n\n');
 
+  const pairRules = layoutItemMinWidths
+    .map(
+      (width) => `@container kvds-description-list (width < calc(${width}rem / 16)) {
   .kvds-description-list[data-pair-force-vertical-below='${width}'][data-pair-orientation='horizontal'] {
     --kvdsc-description-list-item-columns: minmax(0, 1fr);
     --kvdsc-description-list-icon-display: flex;
@@ -39,6 +44,8 @@ function generateRules(): string {
 }`,
     )
     .join('\n\n');
+
+  return `${listRules}\n\n${pairRules}`;
 }
 
 async function writeCss(): Promise<void> {

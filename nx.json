@@ -20,7 +20,12 @@
     "build": {
       "outputs": ["{projectRoot}/dist"],
       "inputs": ["default", "^default"],
-      "dependsOn": ["generate-layout-tokens", "generate-components-css", "^build"],
+      "dependsOn": [
+        "generate-layout-tokens",
+        "generate-description-list-breakpoints",
+        "generate-components-css",
+        "^build"
+      ],
       "cache": true
     },
     "lint": {
@@ -51,6 +56,17 @@
       ],
       "outputs": ["{projectRoot}/src/components/layout/layoutTokens.generated.css"]
     },
+    "generate-description-list-breakpoints": {
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/scripts/generate-description-list-breakpoints-css.ts",
+        "{projectRoot}/src/components/layout/layoutTokens.ts",
+        "sharedGlobals"
+      ],
+      "outputs": [
+        "{projectRoot}/src/components/descriptionList/descriptionListBreakpoints.generated.css"
+      ]
+    },
     "generate-components-css": {
       "cache": true,
       "inputs": ["css", "{projectRoot}/scripts/generate-components-css.ts", "sharedGlobals"],
@@ -59,6 +75,10 @@
         {
           "projects": ["@kv-designsystem/react"],
           "target": "generate-layout-tokens"
+        },
+        {
+          "projects": ["@kv-designsystem/react"],
+          "target": "generate-description-list-breakpoints"
         }
       ]
     },

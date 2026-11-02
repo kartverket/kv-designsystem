@@ -2,7 +2,7 @@ import { forwardRef, type HTMLAttributes } from 'react';
 
 export type DescriptionListTermProps = HTMLAttributes<HTMLElement> & {
   /** For SVG icons, adds a tinted circle and vertically centers the term and description. */
-  variant?: 'regular' | 'circle';
+  variant?: 'regular' | 'icon-circle';
 };
 
 export const DescriptionListTerm = forwardRef<HTMLElement, DescriptionListTermProps>(

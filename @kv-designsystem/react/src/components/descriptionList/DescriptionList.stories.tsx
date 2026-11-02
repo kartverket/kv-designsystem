@@ -22,8 +22,14 @@ const meta = {
     columnGap: {
       table: { defaultValue: { summary: '5' } },
     },
+    pairGap: {
+      table: { defaultValue: { summary: '5' } },
+    },
     termMinWidth: {
       table: { defaultValue: { summary: '11rem' } },
+    },
+    termMaxWidth: {
+      table: { defaultValue: { summary: '15rem' } },
     },
     descriptionMinWidth: {
       table: { defaultValue: { summary: '11rem' } },
@@ -212,7 +218,7 @@ export const NarrowHorizontal: Story = {
         </DescriptionList.Item>
         <DescriptionList.Item>
           <DescriptionList.Term>
-            <Buildings2Icon role="img" aria-label="Eiendom" />
+            <Buildings2Icon title="Eiendom" />
           </DescriptionList.Term>
           <DescriptionList.Description>Kartverksveien 22</DescriptionList.Description>
         </DescriptionList.Item>
@@ -332,7 +338,7 @@ export const WithIcon: Story = {
       <DescriptionList {...args} style={{ maxWidth: '36rem' }}>
         <DescriptionList.Item>
           <DescriptionList.Term>
-            <Buildings2Icon role="img" aria-label="Eiendom" />
+            <Buildings2Icon title="Eiendom" />
           </DescriptionList.Term>
           <DescriptionList.Description>
             <Paragraph>
@@ -342,7 +348,7 @@ export const WithIcon: Story = {
         </DescriptionList.Item>
         <DescriptionList.Item>
           <DescriptionList.Term>
-            <Buildings2Icon role="img" aria-label="Eiendom" />
+            <Buildings2Icon title="Eiendom" />
           </DescriptionList.Term>
           <DescriptionList.Description>
             <Paragraph>Kartverksveien 22</Paragraph>
@@ -371,8 +377,8 @@ export const CircleColors: Story = {
           </div>
           <DescriptionList data-color={color}>
             <DescriptionList.Item>
-              <DescriptionList.Term variant="circle">
-                <Buildings2Icon role="img" aria-label="Eiendom" />
+              <DescriptionList.Term variant="icon-circle">
+                <Buildings2Icon title="Eiendom" />
               </DescriptionList.Term>
               <DescriptionList.Description>Kartverksveien 21</DescriptionList.Description>
             </DescriptionList.Item>
@@ -396,14 +402,14 @@ export const CustomCircleSizes: Story = {
   render: () => (
     <DescriptionList style={customCircleSizeStyle}>
       <DescriptionList.Item>
-        <DescriptionList.Term variant="circle">
-          <Buildings2Icon role="img" aria-label="Eiendom" />
+        <DescriptionList.Term variant="icon-circle">
+          <Buildings2Icon title="Eiendom" />
         </DescriptionList.Term>
         <DescriptionList.Description>Kartverksveien 21</DescriptionList.Description>
       </DescriptionList.Item>
       <DescriptionList.Item>
-        <DescriptionList.Term variant="circle">
-          <Buildings2Icon role="img" aria-label="Eiendom" />
+        <DescriptionList.Term variant="icon-circle">
+          <Buildings2Icon title="Eiendom" />
         </DescriptionList.Term>
         <DescriptionList.Description>
           <Paragraph data-size="sm">
@@ -483,6 +489,7 @@ export const CustomPairWidths: Story = {
     pairOrientation: 'horizontal',
     pairGap: 14,
     termMinWidth: '10rem',
+    termMaxWidth: '15rem',
     descriptionMinWidth: '12rem',
   },
   render: (args) => (
@@ -498,10 +505,13 @@ export const CustomPairWidths: Story = {
           termMinWidth="{args.termMinWidth ?? '11rem'}"
         </Tag>
         <Tag data-color="neutral" data-size="sm" variant="outline">
+          termMaxWidth="{args.termMaxWidth ?? '15rem'}"
+        </Tag>
+        <Tag data-color="neutral" data-size="sm" variant="outline">
           descriptionMinWidth="{args.descriptionMinWidth ?? '11rem'}"
         </Tag>
         <Tag data-color="neutral" data-size="sm" variant="outline">
-          pairGap={args.pairGap ?? 2}
+          pairGap={args.pairGap ?? 5}
         </Tag>
       </div>
       <DescriptionList {...args}>

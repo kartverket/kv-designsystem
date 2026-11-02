@@ -17,10 +17,16 @@ export type DescriptionListProps = HTMLAttributes<HTMLDListElement> & {
   rowGap?: LayoutSize;
   /** Space between columns of pairs. Overrides gap. */
   columnGap?: LayoutSize;
-  /** Horizontal space between the term and description, using the same size tokens as Grid and Flex. */
+  /**
+   * Horizontal space between the term and description, using the same size tokens as Grid and Flex.
+   * @default 5
+   */
   pairGap?: LayoutSize;
   /** Minimum width of a text term in horizontal pairs of a horizontal list. Takes a CSS length. */
   termMinWidth?: string;
+  /**
+   * Maximum width of a text term in horizontal pairs of a horizontal list. Takes a CSS length. */
+  termMaxWidth?: string;
   /** Minimum width of a description in horizontal pairs of a horizontal list. Takes a CSS length. */
   descriptionMinWidth?: string;
   /**
@@ -71,6 +77,7 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
       columnGap,
       pairGap,
       termMinWidth,
+      termMaxWidth,
       descriptionMinWidth,
       itemMinWidth = 350,
       ...rest
@@ -80,11 +87,13 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
     const listStyle: CSSProperties & {
       '--kvdsc-description-list-pair-gap'?: string;
       '--kvdsc-description-list-term-min-width'?: string;
+      '--kvdsc-description-list-term-max-width'?: string;
       '--kvdsc-description-list-description-min-width'?: string;
     } = {
       '--kvdsc-description-list-pair-gap':
         pairGap === undefined ? undefined : `var(--ds-size-${pairGap})`,
       '--kvdsc-description-list-term-min-width': termMinWidth,
+      '--kvdsc-description-list-term-max-width': termMaxWidth,
       '--kvdsc-description-list-description-min-width': descriptionMinWidth,
     };
 
