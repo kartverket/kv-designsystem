@@ -8,11 +8,13 @@ import * as DescriptionListStories from './DescriptionList.stories';
 Bruk `DescriptionList` til å vise opplysninger som hører sammen, for eksempel adresse og gårdsnummer for en eiendom. Listen bruker HTML-elementene `dl`, `dt` og `dd`. Legg `DescriptionList.Term` og deretter `DescriptionList.Description` direkte i hvert `DescriptionList.Item`.
 
 <Primary />
-<Controls />
+<Controls of={DescriptionListStories.Preview} />
 
 ## Plasser parene
 
 `listOrientation` styrer om parene står under eller ved siden av hverandre. `pairOrientation` styrer om termen og beskrivelsen står under eller ved siden av hverandre i hvert par. Velg retningene uavhengig av hverandre.
+
+I Controls for Preview kan du endre begge retningene. Eksemplene lenger ned beholder sine verdier på denne siden; åpne et eksempel som egen story for å prøve dets Controls.
 
 ### Par under hverandre
 
@@ -26,7 +28,7 @@ Sett `pairOrientation="vertical"` hvis du vil stable termen og beskrivelsen i hv
 
 ### Par ved siden av hverandre
 
-Sett `listOrientation="horizontal"` for å plassere parene i like brede kolonner. De brytes til en ny rad når det blir trangt, og kolonnene flukter mellom radene. Når term og beskrivelse står under hverandre, kan du styre minste kolonnebredde med `itemMinWidth` (standard: 350). Eksemplet bruker 250 for å få plass til flere kolonner:
+Sett `listOrientation="horizontal"` for å plassere parene i like brede kolonner. De brytes til en ny rad når det blir trangt, og kolonnene flukter mellom radene. Når term og beskrivelse står under hverandre, kan du styre foretrukket minste kolonnebredde med `listColumnMinWidth` (standard: 350). Eksemplet bruker 250 for å få plass til flere kolonner:
 
 <Canvas of={DescriptionListStories.Horizontal} />
 
@@ -40,7 +42,7 @@ Listen tilpasser seg bredden på sin egen container. Som standard går en horiso
 
 <Canvas of={DescriptionListStories.NarrowHorizontal} />
 
-Bruk `listForceVerticalBelow` og `pairForceVerticalBelow` for å endre grensene hver for seg. Velg mellom 50, 100, …, 600, som for `itemMinWidth` i `Grid` og `Flex`. Verdiene skaleres med brukerens rot-skriftstørrelse. Hvis du bare setter én grense, gjelder standardverdien for den andre.
+Bruk `listForceVerticalBelow` og `pairForceVerticalBelow` for å endre grensene hver for seg. Velg mellom 50, 100, …, 700. `650` og `700` finnes bare for disse grensene, ikke for `itemMinWidth` i `Grid` og `Flex`. Verdiene skaleres med brukerens rot-skriftstørrelse. Hvis du bare setter én grense, gjelder standardverdien for den andre.
 
 Endre bredden på visningsområdet for å se hvordan de to grensene virker. En horisontal liste kan få færre kolonner før listegrensen nås dersom parene trenger mer plass.
 
@@ -56,9 +58,13 @@ Bruk `gap` for å sette samme avstand mellom parene i begge retninger. Bruk `row
 
 <Canvas of={DescriptionListStories.CustomGaps} />
 
-I en horisontal liste med term og beskrivelse ved siden av hverandre har begge en minstebredde på `11rem`. Standard maks for termkolonnen er også `11rem`. Sett `termMinWidth`, `termMaxWidth` og `descriptionMinWidth` til CSS-lengder for å tilpasse dem til innholdet. Sett for eksempel begge termbreddene til `10rem` for en termkolonne som ikke vokser utover dette. `pairGap` inngår også i den minste kolonnebredden. Øker du avstanden eller minstebreddene, brytes listen tidligere i stedet for at tekst flyter inn i neste kolonne.
+I en horisontal liste med term og beskrivelse ved siden av hverandre er den foretrukne termbredden `11rem`, og den foretrukne minstebredden for beskrivelsen er `11rem`. Sett `termWidth` til en CSS-lengde, for eksempel `10rem`, for å velge termbredden når det er plass. Termen krymper om beskrivelsen trenger mer plass. `descriptionMinWidth` styrer hvor bred en kolonne bør være før parene brytes. `pairGap` inngår også i den foretrukne kolonnebredden.
 
 <Canvas of={DescriptionListStories.CustomPairWidths} />
+
+Sett `fluidTermWidth` for at hver beskrivelse skal følge rett etter sin egen term, uten at beskrivelsene flukter mellom parene. Dette gjelder når `pairOrientation="horizontal"`, også i en horisontal liste som brytes til én kolonne. `pairGap` er avstanden mellom term og beskrivelse; `columnGap` er avstanden mellom listekolonner. Med flytende termer bruker en horisontal liste `listColumnMinWidth` (standard: 350) til å avgjøre hvor mange kolonner det er plass til, i stedet for `termWidth` og `descriptionMinWidth`. Smale par stables fortsatt ved `pairForceVerticalBelow`.
+
+<Canvas of={DescriptionListStories.FluidTermWidth} />
 
 ## Bruk ikoner som termer
 

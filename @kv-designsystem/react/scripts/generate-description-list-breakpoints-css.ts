@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { format } from 'oxfmt';
-import { layoutItemMinWidths } from '../src/components/layout/layoutTokens.ts';
+import { descriptionListBreakpointWidths } from '../src/components/layout/layoutTokens.ts';
 
 const output = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -15,17 +15,20 @@ const output = path.resolve(
 function generateRules(): string {
   /* The list threshold stacks items; the pair threshold stacks text within each item.
      Generate all list rules before pair rules so the pair layout wins at any combination of thresholds. */
-  const listRules = layoutItemMinWidths
+  const listRules = descriptionListBreakpointWidths
     .map(
       (width) => `@container kvds-description-list (width < calc(${width}rem / 16)) {
   .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal'] {
     --kvdsc-description-list-stacked-columns: minmax(0, 1fr);
-    --kvdsc-description-list-item-columns: subgrid;
     --kvdsc-description-list-item-column: 1 / -1;
     --kvdsc-description-list-icon-display: grid;
   }
 
-  .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal'][data-pair-orientation='horizontal'] {
+  .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal']:where(:not([data-fluid-term-width='true'])) {
+    --kvdsc-description-list-item-columns: subgrid;
+  }
+
+  .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal'][data-pair-orientation='horizontal']:where(:not([data-fluid-term-width='true'])) {
     grid-template-columns: fit-content(50%) minmax(0, 1fr);
     column-gap: var(--kvdsc-description-list-pair-gap);
   }
@@ -33,7 +36,7 @@ function generateRules(): string {
     )
     .join('\n\n');
 
-  const pairRules = layoutItemMinWidths
+  const pairRules = descriptionListBreakpointWidths
     .map(
       (width) => `@container kvds-description-list (width < calc(${width}rem / 16)) {
   .kvds-description-list[data-pair-force-vertical-below='${width}'][data-pair-orientation='horizontal'] {

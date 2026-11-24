@@ -3,14 +3,34 @@ import type { DefaultProps } from '@digdir/designsystemet-react';
 import { forwardRef, type CSSProperties, type HTMLAttributes } from 'react';
 import { Grid } from '../layout/Grid';
 import type { LayoutItemMinWidth, LayoutSize } from '../layout/layoutProps';
+import type { descriptionListBreakpointWidths } from '../layout/layoutTokens';
 import './descriptionList.css';
 import './descriptionListBreakpoints.generated.css';
+
+type DescriptionListBreakpointWidth = (typeof descriptionListBreakpointWidths)[number];
 
 export type DescriptionListProps = HTMLAttributes<HTMLDListElement> & {
   /** Sets the color palette used by circular SVG terms. */
   'data-color'?: DefaultProps['data-color'];
   /** Sets the size of the list and its descendants. */
   'data-size'?: DefaultProps['data-size'];
+  /**
+   * Whether each pair is stacked or placed side by side in the list.
+   * @default 'vertical'
+   */
+  listOrientation?: 'vertical' | 'horizontal';
+  /**
+   * Whether the term and description within each pair are stacked or side by side.
+   * SVG terms always stay beside their description.
+   * @default 'horizontal'
+   */
+  pairOrientation?: 'vertical' | 'horizontal';
+  /**
+   * Sizes each text term to its own content instead of aligning descriptions across pairs.
+   * Only applies when pairOrientation is horizontal.
+   * @default false
+   */
+  fluidTermWidth?: boolean;
   /** Space between pairs in both directions when rowGap and columnGap are not set. */
   gap?: LayoutSize;
   /** Space between rows of pairs. Overrides gap. */
@@ -22,44 +42,35 @@ export type DescriptionListProps = HTMLAttributes<HTMLDListElement> & {
    * @default 5
    */
   pairGap?: LayoutSize;
-  /** Minimum width of a text term in horizontal pairs of a horizontal list. Takes a CSS length. */
-  termMinWidth?: string;
   /**
-   * Maximum width of a text term in horizontal pairs of a horizontal list. Takes a CSS length. */
-  termMaxWidth?: string;
-  /** Minimum width of a description in horizontal pairs of a horizontal list. Takes a CSS length. */
-  descriptionMinWidth?: string;
-  /**
-   * Preferred minimum width of each column in a horizontal list with stacked pairs.
-   * Horizontal text pairs use termMinWidth, descriptionMinWidth and pairGap instead.
+   * Preferred minimum width of each column in a horizontal list with stacked or fluid pairs.
+   * Horizontal text pairs without fluidTermWidth use termWidth, descriptionMinWidth and pairGap instead.
    * Uses the same values as Grid itemMinWidth.
    * @default 350
    */
-  itemMinWidth?: LayoutItemMinWidth;
-  /**
-   * Whether the pairs are stacked or placed side by side.
-   * @default 'vertical'
-   */
-  listOrientation?: 'vertical' | 'horizontal';
-  /**
-   * Whether the term and description within each pair are side by side or stacked.
-   * SVG terms always stay beside their description.
-   * @default 'horizontal'
-   */
-  pairOrientation?: 'vertical' | 'horizontal';
+  listColumnMinWidth?: LayoutItemMinWidth;
   /**
    * Container width below which a horizontal list displays one pair per row.
-   * Uses the same values as Grid and Flex itemMinWidth.
+   * Choose from 50, 100, ..., 700 (650 and 700 are not available for Grid itemMinWidth).
    * @default 400
    */
-  listForceVerticalBelow?: LayoutItemMinWidth;
+  listForceVerticalBelow?: DescriptionListBreakpointWidth;
+  /**
+   * Preferred width of a text term in horizontal pairs of a horizontal list when fluidTermWidth is false.
+   * Shrinks when space is limited.
+   * Takes a CSS length.
+   * @default '11rem'
+   */
+  termWidth?: string;
+  /** Minimum width of a description in horizontal pairs of a horizontal list. Takes a CSS length. */
+  descriptionMinWidth?: string;
   /**
    * Container width below which horizontal text pairs stack their term and description.
    * SVG terms stay beside their description.
-   * Uses the same values as Grid and Flex itemMinWidth.
+   * Choose from 50, 100, ..., 700 (650 and 700 are not available for Grid itemMinWidth).
    * @default 300
    */
-  pairForceVerticalBelow?: LayoutItemMinWidth;
+  pairForceVerticalBelow?: DescriptionListBreakpointWidth;
 };
 
 export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps>(
@@ -67,6 +78,7 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
     {
       listOrientation = 'vertical',
       pairOrientation = 'horizontal',
+      fluidTermWidth = false,
       listForceVerticalBelow = 400,
       pairForceVerticalBelow = 300,
       children,
@@ -76,24 +88,21 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
       rowGap,
       columnGap,
       pairGap,
-      termMinWidth,
-      termMaxWidth,
+      termWidth,
       descriptionMinWidth,
-      itemMinWidth = 350,
+      listColumnMinWidth = 350,
       ...rest
     },
     ref,
   ) {
     const listStyle: CSSProperties & {
       '--kvdsc-description-list-pair-gap'?: string;
-      '--kvdsc-description-list-term-min-width'?: string;
-      '--kvdsc-description-list-term-max-width'?: string;
+      '--kvdsc-description-list-term-width'?: string;
       '--kvdsc-description-list-description-min-width'?: string;
     } = {
       '--kvdsc-description-list-pair-gap':
         pairGap === undefined ? undefined : `var(--ds-size-${pairGap})`,
-      '--kvdsc-description-list-term-min-width': termMinWidth,
-      '--kvdsc-description-list-term-max-width': termMaxWidth,
+      '--kvdsc-description-list-term-width': termWidth,
       '--kvdsc-description-list-description-min-width': descriptionMinWidth,
     };
 
@@ -109,7 +118,7 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
       >
         <Grid
           asChild
-          itemMinWidth={listOrientation === 'horizontal' ? itemMinWidth : undefined}
+          itemMinWidth={listOrientation === 'horizontal' ? listColumnMinWidth : undefined}
           rowGap={rowGap ?? gap ?? 3}
           columnGap={columnGap ?? gap ?? 5}
           className={cl('kvds-description-list', className)}
@@ -117,6 +126,7 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
           <dl
             data-list-orientation={listOrientation}
             data-pair-orientation={pairOrientation}
+            data-fluid-term-width={fluidTermWidth || undefined}
             data-list-force-vertical-below={listForceVerticalBelow}
             data-pair-force-vertical-below={pairForceVerticalBelow}
             ref={ref}

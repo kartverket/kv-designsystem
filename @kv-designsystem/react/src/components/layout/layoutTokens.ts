@@ -5,3 +5,5 @@ export const layoutSizes = [
 export const layoutItemMinWidths = [
   50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600,
 ] as const;
+
+export const descriptionListBreakpointWidths = [...layoutItemMinWidths, 650, 700] as const;

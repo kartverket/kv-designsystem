@@ -3,9 +3,8 @@
   --kvdsc-description-list-circle-size: var(--ds-size-10);
   --kvdsc-description-list-circle-icon-size: var(--ds-size-6);
   --kvdsc-description-list-pair-gap: var(--ds-size-5);
-  --kvdsc-description-list-term-min-width: 11rem;
+  --kvdsc-description-list-term-width: 11rem;
   --kvdsc-description-list-description-min-width: 11rem;
-  --kvdsc-description-list-term-max-width: 12rem;
   container: kvds-description-list / inline-size;
   min-width: 0;
   max-width: 100%;
@@ -26,7 +25,7 @@
   --kvdsc-description-list-pair-align: initial;
 
   /* Stacks items vertically.*/
-  /* Vertical lists share term/description columns until the pair breakpoint stacks them. */
+  /* Vertical lists share term/description columns unless fluid terms are requested or pairs stack. */
   &[data-list-orientation='vertical'][data-pair-orientation='horizontal'] {
     /* The terms column grows to fit the longest term, normally up to 50% of the grid (unless e.g. unbreakable words). 
     Descriptions use the remaining space, but can shrink if needed. */
@@ -61,9 +60,9 @@
       );
     }
 
-    &[data-pair-orientation='horizontal'] {
+    &[data-pair-orientation='horizontal']:not([data-fluid-term-width='true']) {
       --kvdsc-layout-item-min-width: calc(
-        var(--kvdsc-description-list-term-min-width) +
+        var(--kvdsc-description-list-term-width) +
           var(--kvdsc-description-list-description-min-width) +
           var(--kvdsc-description-list-pair-gap)
       );
@@ -91,20 +90,38 @@
         display: grid;
         grid-template-columns: var(
           --kvdsc-description-list-item-columns,
-          minmax(
-              min(
-                var(--kvdsc-description-list-term-min-width),
-                var(--kvdsc-description-list-term-available-width)
-              ),
-              min(
-                var(--kvdsc-description-list-term-max-width),
-                var(--kvdsc-description-list-term-available-width)
-              )
+          min(
+              var(--kvdsc-description-list-term-width),
+              var(--kvdsc-description-list-term-available-width)
             )
             minmax(0, 1fr)
         );
         align-content: start;
       }
+    }
+  }
+
+  &[data-pair-orientation='horizontal'][data-fluid-term-width='true'] {
+    &[data-list-orientation='vertical'] {
+      grid-template-columns: minmax(0, 1fr);
+
+      & > .kvds-description-list-item:not([hidden]):has(> dt > svg) {
+        display: flex;
+      }
+    }
+
+    &[data-list-orientation='horizontal']
+      > .kvds-description-list-item:not([hidden]):has(> dt > svg) {
+      display: flex;
+    }
+
+    & > .kvds-description-list-item:not([hidden], :has(> dt > svg)) {
+      display: grid;
+      grid-template-columns: var(
+        --kvdsc-description-list-item-columns,
+        fit-content(50%) minmax(0, 1fr)
+      );
+      align-content: start;
     }
   }
 
