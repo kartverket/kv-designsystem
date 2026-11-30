@@ -9,7 +9,8 @@ import { Heading } from '../typography/heading/Heading';
 import { Link } from '../link/Link';
 import { List } from '../list/List';
 import { Paragraph } from '../typography/paragraph/Paragraph';
-import { Search } from '../search/Search';
+import { Input } from '../input/Input.js';
+import '../search/search.css';
 import { Header } from './';
 
 const meta = {
@@ -162,11 +163,24 @@ export const WithButtonsAndMenu: Story = {
         <Header.ActionsList>
           <Header.SearchButton popovertarget="with-buttons-and-menu-search" data-show-from="md" />
           <Header.SearchPopover id="with-buttons-and-menu-search">
-            <Search style={{ maxWidth: '708px', justifySelf: 'center' }}>
-              <Search.Input aria-label="Søk" />
-              <Search.Clear />
-              <Search.Button type="submit" />
-            </Search>
+            <form
+              className="kv-search"
+              role="search"
+              style={{
+                maxWidth: '708px',
+                justifySelf: 'center',
+              }}
+            >
+              <Input
+                type="search"
+                aria-label="Søk"
+                name="search"
+                placeholder=" "
+                enterKeyHint="search"
+              />
+              <button type="reset" aria-label="Tøm" />
+              <Button type="submit">Søk</Button>
+            </form>
           </Header.SearchPopover>
           <Button
             variant="tertiary"
@@ -184,11 +198,17 @@ export const WithButtonsAndMenu: Story = {
 
         <Header.MenuButton popovertarget="with-buttons-and-menu" />
         <Header.Menu id="with-buttons-and-menu">
-          <Search data-hide-from="md">
-            <Search.Input aria-label="Søk" name="search" />
-            <Search.Clear />
-            <Search.Button type="submit" />
-          </Search>
+          <form className="kv-search" role="search" data-hide-from="md">
+            <Input
+              type="search"
+              aria-label="Søk"
+              name="search"
+              placeholder=" "
+              enterKeyHint="search"
+            />
+            <button type="reset" aria-label="Tøm" />
+            <Button type="submit">Søk</Button>
+          </form>
 
           <Divider data-hide-from="md" />
 
@@ -231,22 +251,41 @@ export const WithSearch: Story = {
     applicationName: 'Tjenestetittel',
     applicationHref: '#',
   },
+  parameters: {
+    docs: {
+      story: {
+        iframeHeight: '200px',
+      },
+    },
+  },
   render: (args) => (
     <Header {...args}>
       <Header.ActionsList data-show-from="md">
-        <Search style={{ width: '250px' }}>
-          <Search.Input aria-label="Søk" />
-          <Search.Clear />
-        </Search>
+        <form className="kv-search" role="search" style={{ maxWidth: '250px' }}>
+          <Input
+            type="search"
+            aria-label="Søk"
+            name="search"
+            placeholder=" "
+            enterKeyHint="search"
+          />
+          <button type="reset" aria-label="Tøm" />
+        </form>
       </Header.ActionsList>
 
       <Header.MenuButton popovertarget="with-search" data-hide-from="md" />
       <Header.Menu id="with-search">
-        <Search data-hide-from="md">
-          <Search.Input aria-label="Søk" name="search" />
-          <Search.Clear />
-          <Search.Button type="submit" />
-        </Search>
+        <form className="kv-search" role="search" data-hide-from="md">
+          <Input
+            type="search"
+            aria-label="Søk"
+            name="search"
+            placeholder=" "
+            enterKeyHint="search"
+          />
+          <button type="reset" aria-label="Tøm" />
+          <Button type="submit">Søk</Button>
+        </form>
       </Header.Menu>
     </Header>
   ),

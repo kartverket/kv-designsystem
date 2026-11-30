@@ -4,12 +4,13 @@ import { Button } from '../button/Button';
 import { Card } from '../card/Card';
 import { Heading } from '../typography/heading/Heading';
 import { Paragraph } from '../typography/paragraph/Paragraph';
-import { Search } from '../search/Search';
 import { Tag } from '../tag/Tag';
 import { Textfield } from '../textfield/Textfield';
 import { Fieldset } from '../fieldset/Fieldset';
+import { Input } from '../input/Input.js';
 import { Flex } from './Flex';
 import { Grid } from './Grid';
+import '../search/search.css';
 
 const meta = {
   component: Grid,
@@ -352,11 +353,17 @@ export const ComplexPage: Story = {
 
         <Card data-color="accent">
           <Heading data-size="xs">Finn en eiendom</Heading>
-          <Search>
-            <Search.Input aria-label="Søk etter eiendom" />
-            <Search.Clear />
-            <Search.Button />
-          </Search>
+          <form className="kv-search" role="search">
+            <Input
+              type="search"
+              aria-label="Søk etter eiendom"
+              name="property"
+              placeholder=" "
+              enterKeyHint="search"
+            />
+            <button type="reset" aria-label="Tøm" />
+            <Button type="submit">Søk</Button>
+          </form>
         </Card>
       </Flex>
     </Grid>

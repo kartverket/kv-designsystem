@@ -6,4 +6,5 @@
 @import "../../react/src/components/header/header.css" layer(kv.components);
 @import "../../react/src/components/layout/layout.css" layer(kv.components);
 @import "../../react/src/components/logo/logo.css" layer(kv.components);
+@import "../../react/src/components/search/search.css" layer(kv.components);
 @import "../../react/src/components/variables.css" layer(kv.components);

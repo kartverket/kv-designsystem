@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Search } from '../search/Search';
+import { Button as SearchButton } from '../button/Button';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Grid } from '../layout/Grid';
 import { Flex } from '../layout/Flex';
+import { Input } from '../input/Input.js';
 import { subcomponents } from './docs/subcomponents';
 import { Chip } from './Chip';
+import '../search/search.css';
 
 const meta = {
   title: 'Komponenter/Chip',
@@ -36,15 +38,18 @@ export const Button: Story = {
 
     return (
       <Grid gap={2}>
-        <Search>
-          <Search.Input
-            aria-label="søk"
+        <form className="kv-search" role="search">
+          <Input
+            type="search"
+            aria-label="Søk"
+            placeholder=" "
+            enterKeyHint="search"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
           />
-          <Search.Clear />
-          <Search.Button type="submit" />
-        </Search>
+          <button type="reset" aria-label="Tøm" onClick={() => setInputValue('')} />
+          <SearchButton type="submit">Søk</SearchButton>
+        </form>
         <Flex gap={2} alignItems="baseline">
           <Paragraph>Hurtigsøk: </Paragraph>
           <Chip.Button onClick={() => setInputValue('Høydedata')}>Høydedata</Chip.Button>
