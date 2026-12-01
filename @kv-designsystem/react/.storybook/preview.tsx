@@ -7,6 +7,8 @@ import '@digdir/designsystemet-css'; /* imported only once */
 // import "@digdir/designsystemet-css/theme"; /* and this */
 // import '../.storybook/style.css';
 import '../src/components/variables.css';
+// CSS-only component (no React component imports it), so load it globally like Digdir's CSS
+import '../src/components/search/search.css';
 import customTheme from './docs/customTheme';
 import { extractKvdsArgTypes } from './utils/extractKvdsArgTypes';
 

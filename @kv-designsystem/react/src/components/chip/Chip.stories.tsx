@@ -7,7 +7,6 @@ import { Flex } from '../layout/Flex';
 import { Input } from '../input/Input.js';
 import { subcomponents } from './docs/subcomponents';
 import { Chip } from './Chip';
-import '../search/search.css';
 
 const meta = {
   title: 'Komponenter/Chip',

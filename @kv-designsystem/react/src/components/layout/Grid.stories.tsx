@@ -10,7 +10,6 @@ import { Fieldset } from '../fieldset/Fieldset';
 import { Input } from '../input/Input.js';
 import { Flex } from './Flex';
 import { Grid } from './Grid';
-import '../search/search.css';
 
 const meta = {
   component: Grid,

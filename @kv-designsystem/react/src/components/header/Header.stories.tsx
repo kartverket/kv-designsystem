@@ -10,7 +10,6 @@ import { Link } from '../link/Link';
 import { List } from '../list/List';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Input } from '../input/Input.js';
-import '../search/search.css';
 import { Header } from './';
 
 const meta = {
