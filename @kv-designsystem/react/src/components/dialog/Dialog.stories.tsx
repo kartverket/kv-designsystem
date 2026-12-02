@@ -43,10 +43,15 @@ export const Preview: Story = {
         </Dialog.Block>
         <Dialog.Block>
           <Flex flexWrap="nowrap">
-            <Button variant="primary" data-command="close">
+            <Button variant="primary" command="close" commandfor="dialog-preview">
               Lagre
             </Button>
-            <Button variant="secondary" data-color="danger" data-command="close">
+            <Button
+              variant="secondary"
+              data-color="danger"
+              command="close"
+              commandfor="dialog-preview"
+            >
               Avbryt
             </Button>
           </Flex>
