@@ -68,7 +68,7 @@ export const DottedUnderline: Story = {
     <>
       <Paragraph>
         Systemet beregner avstander basert på valgt{' '}
-        <button type="button" data-popover="inline" popovertarget="popover-dotted-underline">
+        <button type="button" data-popover="inline" popoverTarget="popover-dotted-underline">
           kartprojeksjon
         </button>
         .
