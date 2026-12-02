@@ -1,0 +1,125 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FeedbackSection } from '../../_shared/FeedbackSection';
+import { 
+  GutterTable, 
+  ArticleAndSchemaTable, 
+  MainWithInfoboxTable, 
+  MainWithAsideTable,
+  MainWithAsideAndHeroTable, 
+  FullWidthWithAsideTable,
+} from './LayoutTables';
+
+<Meta title='Designverdier/Layout og responsivitet' />
+
+# Layout og responsivitet
+
+Med layout-maler kan vi raskere og enklere sette i gang med å bygge konsekvente, ryddige og responsive løsninger. 
+
+<FeedbackSection />
+
+## Responsivitet
+
+### Brekkpunkter
+
+Siden vi opererer med CSS flexbox og grid, skal innholdet kunne tilpasses godt i forhold til skjermbredden. Vi trenger derfor ikke mange brekkpunkter å forholde oss til. Vi har likevel to:
+- 768px
+- 480px
+
+Disse er for eksempel lagt til på `Header` og `Footer`, slik at de skal tilpasse seg typisk tablet- og mobilstørrelser.
+
+#### Sideavstander på hovedinnholdet
+
+Med et grid- og flex-system setter vi avstander til hovedinnholdet med gutter/gap, og ikke nødvendigvis med margin.
+
+Avstanden på sidene til hovedinnholdet (gutter eller margin) endrer seg mellom hvert brekkpunkt:
+
+<GutterTable />
+
+### Prose – tekstresponsivitet
+
+Vi har en `Prose`-komponent som tilpasser typografi-komponenter til skjermbredden. Den settes som en `class` på `<main>`.
+
+- Prose gir typografi-komponenter en lesbar maksbredde, mens andre komponenter får lov til å strekke seg utenfor denne bredden.
+- Prose tilpasser linjeavstanden mellom typografi-komponenter (basert på komponentenes font-størrelse).
+
+Fontstørrelsen blir styrt av en generell regel på root, og vil dermed endre seg også konstant basert på skjermbredden. Paragraphs og annen vanlig tekst får font-size 16px på skjermer smalere enn 768px, og Headings skalerer nedover med clamping (basert på viewport-width). Dette er ikke en del av Prose-komponenten.
+
+#### Fast maksbredde på brødtekst
+
+Brødtekst eller løpende tekst, som oftest ligger i Paragraphs, må ha en maksbredde som sikrer at innholdet er mest mulig lesbart. Vi anbefaler at en linje har 65-75 karakterer. For brødtekst med 18px font (size-mode medium), skal den ha en <strong>maksbredde på 44,25 rem</strong> (som tilsvarer 708px). Dette overholdes i Prose.
+
+## Typer layout
+
+Vi skiller hovedsakelig mellom to overordnede typer layouts: sentrert og fullbredde. I eksemplene under tar vi utgangspunkt i en desktopbredde.
+
+### Sentrert layout
+
+En sentrert layout har en begrenset bredde og er typisk for sider med mye løpende tekst.
+
+Til en sentrert layout har vi disse eksemplene:
+- Artikkel-/informasjonsside
+- Skjema-/registreringsside
+- Hovedinnhold med infoboks
+- Hovedinnhold med sidepanel
+
+Videre går vi gjennom hver eksempel-layout med en oversikt over hvilke containere de har, samt breddene og størrelsene på dem.
+
+#### Artikkel- og skjema-layout
+
+Vi kan bruke de samme containerne i en artikkel-layout og en skjema-layout.
+
+<ArticleAndSchemaTable />
+
+En skjema-layout er ganske lik som artikkel-layout, men her er det ikke ofte mye løpende tekst. Man kan utnytte hele bredden på maks 960px for å få plass til inputfelter som kan stå ved siden av hverandre horisontalt.
+
+{/* ##### Visualisering */}
+
+#### Hovedinnhold med infoboks layout
+
+“Main content”- og “Aside”-containerne er barn av “Content + Aside”-containeren.
+
+<MainWithInfoboxTable />
+
+{/* ##### Visualisering */}
+
+#### Layout med sidepanel
+
+Når sidepanelet ligger inni samme container som main content, blir de sammen sentrert når skjermbredden overstiger 1920px. En slik layout passer bra til for eksempel filtrering av søkeresultater. 
+
+<MainWithAsideTable />
+
+##### Med hero/banner eller sidetittel
+
+Ved bruk av en Hero/Banner-container eller en Page title-container over Panel-layout containeren, bruker vi et 2x2 grid:
+
+<MainWithAsideAndHeroTable />
+
+{/* ##### Visualisering */}
+
+### Fullbredde-layout
+
+En fullbredde-layout er viewport-basert og benytter seg av all tilgjengelig plass på skjermen. Det brukes typisk på arbeidsflater og der informasjonen er oppdelt og illustrert i tabeller og diagrammer.
+
+Til en fullbredde-layout har vi disse eksemplene:
+- Kartløsning
+- Dashbord
+- Sidepanel til hovedinnhold (f.eks. til navigasjon eller filtrering)
+
+I fullbredde-layout får `Header` en ny modus: padding på venstre og høyre side endres fra `size-10 (40px`) til `size-6 (24px)`. Da kan paddingen i sidepanelet være den samme for at innholdet skal havne på linje med logoen i Header, uten at det blir for trangt. 
+
+#### Fullbredde-layout med sidepanel
+
+<FullWidthWithAsideTable / >
+
+{/* ##### Visualisering */}
+
+{/* Kartløsninger og lignende som skal ta opp all plass, skal ikke ha avstander i topp og bunn. Det kan også hende det er mer hensiktsmessig å ha et “sidepanel” som ligger over kartet.  */}
+
+##### Minimert sidepanel
+
+I noen løsninger burde det være mulig å minimere sidepanelet ved å trekke det inn. Dette gjelder typisk sidepaneler som fungerer som en verktøylinje eller navigasjon.
+
+Retningslinjer: 
+- Minstebredde: 64px
+- Minste padding på venstre og høyre side: size-3 (12px)
+- Bruk ikoner og Tooltip
