@@ -71,4 +71,7 @@ export const componentOverrides: MdxComponentOverrides = {
   th: (props) => <Table.HeaderCell {...props} className="sb-unstyled" />,
   td: (props) => <Table.Cell {...props} className="sb-unstyled" />,
   dl: (props) => <dl {...props} className="sb-unstyled" />,
+  // figure: (props) => (
+  //   <figure {...props} className={`sb-unstyled ${componentStyles.figure}`} />
+  // ),
 };

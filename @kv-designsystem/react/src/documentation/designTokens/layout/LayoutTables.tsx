@@ -1,5 +1,5 @@
-import { type ReactNode } from "react";
-import { Table } from "../../../components/table/Table";
+import { type ReactNode } from 'react';
+import { Table } from '../../../components/table/Table';
 
 type TableRow = {
   gridPlacement?: string;
@@ -15,18 +15,18 @@ type LayoutTableProps = {
 };
 
 function MultilineText({ lines }: { lines: string[] }) {
-  return <span style={{ whiteSpace: "pre-line" }}>{lines.join("\n")}</span>;
+  return <span style={{ whiteSpace: 'pre-line' }}>{lines.join('\n')}</span>;
 }
 
 function LayoutTable({ rows, showGridPlacement = false }: LayoutTableProps) {
   return (
-    <Table zebra border className="sb-unstyled" style={{ margin: "16px 0px" }}>
+    <Table zebra border className="sb-unstyled" style={{ margin: '16px 0px' }}>
       <colgroup>
-        {showGridPlacement && <col style={{ width: "14%" }} />}
-        <col style={{ width: showGridPlacement ? "13%" : "15%" }} />
-        <col style={{ width: showGridPlacement ? "13%" : "15%" }} />
-        <col style={{ width: showGridPlacement ? "30%" : "35%" }} />
-        <col style={{ width: showGridPlacement ? "30%" : "35%" }} />
+        {showGridPlacement && <col style={{ width: '14%' }} />}
+        <col style={{ width: showGridPlacement ? '13%' : '15%' }} />
+        <col style={{ width: showGridPlacement ? '13%' : '15%' }} />
+        <col style={{ width: showGridPlacement ? '30%' : '35%' }} />
+        <col style={{ width: showGridPlacement ? '30%' : '35%' }} />
       </colgroup>
 
       <Table.Head>
@@ -284,9 +284,7 @@ export function GutterTable() {
       <Table.Head>
         <Table.Row>
           <Table.HeaderCell scope="col">Skjermbredde</Table.HeaderCell>
-          <Table.HeaderCell scope="col">
-            Gutter/Margin til body
-          </Table.HeaderCell>
+          <Table.HeaderCell scope="col">Gutter/Margin til body</Table.HeaderCell>
         </Table.Row>
       </Table.Head>
       <Table.Body>
@@ -317,6 +315,6 @@ export function MainWithAsideAndHeroTable() {
   return <LayoutTable showGridPlacement rows={mainWithAsideAndHero} />;
 }
 
-export function FullWidthWithAsideTable() {
+export function FullwidthWithAsideTable() {
   return <LayoutTable rows={fullWidthWithAside} />;
 }

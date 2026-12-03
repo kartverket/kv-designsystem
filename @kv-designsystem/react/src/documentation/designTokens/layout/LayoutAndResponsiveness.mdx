@@ -6,8 +6,13 @@ import {
   MainWithInfoboxTable, 
   MainWithAsideTable,
   MainWithAsideAndHeroTable, 
-  FullWidthWithAsideTable,
+  FullwidthWithAsideTable,
 } from './LayoutTables';
+import ArticleAndSchema from '../../../../assets/img/Layout_ArticleAndSchema.png';
+import FullwidthWithAside from '../../../../assets/img/Layout_FullwidthWithAside.png';
+import MainWithAsideAndHero from '../../../../assets/img/Layout_MainWithAsideAndHero.png';
+import MainWithInfobox from '../../../../assets/img/Layout_MainWithInfobox.png';
+import { CenteredLayoutCards, FullwidthLayoutCards } from './LayoutCards';
 
 <Meta title='Designverdier/Layout og responsivitet' />
 
@@ -57,10 +62,8 @@ Vi skiller hovedsakelig mellom to overordnede typer layouts: sentrert og fullbre
 En sentrert layout har en begrenset bredde og er typisk for sider med mye løpende tekst.
 
 Til en sentrert layout har vi disse eksemplene:
-- Artikkel-/informasjonsside
-- Skjema-/registreringsside
-- Hovedinnhold med infoboks
-- Hovedinnhold med sidepanel
+
+<CenteredLayoutCards />
 
 Videre går vi gjennom hver eksempel-layout med en oversikt over hvilke containere de har, samt breddene og størrelsene på dem.
 
@@ -72,7 +75,14 @@ Vi kan bruke de samme containerne i en artikkel-layout og en skjema-layout.
 
 En skjema-layout er ganske lik som artikkel-layout, men her er det ikke ofte mye løpende tekst. Man kan utnytte hele bredden på maks 960px for å få plass til inputfelter som kan stå ved siden av hverandre horisontalt.
 
-{/* ##### Visualisering */}
+##### Visualisering
+
+<figure>
+  <img 
+    src={ArticleAndSchema} 
+    alt='Illustrasjon av layout med header og footer, og et sentrert hovedinnholdsfelt.'
+    />
+</figure>
 
 #### Hovedinnhold med infoboks layout
 
@@ -80,7 +90,14 @@ En skjema-layout er ganske lik som artikkel-layout, men her er det ikke ofte mye
 
 <MainWithInfoboxTable />
 
-{/* ##### Visualisering */}
+##### Visualisering
+
+<figure>
+  <img 
+    src={MainWithInfobox} 
+    alt='Illustrasjon av layout med header og footer, et sentrert innholdsområde med hovedinnhold til venstre og en infoboks (aside) til høyre.'
+    />
+</figure>
 
 #### Layout med sidepanel
 
@@ -94,26 +111,39 @@ Ved bruk av en Hero/Banner-container eller en Page title-container over Panel-la
 
 <MainWithAsideAndHeroTable />
 
-{/* ##### Visualisering */}
+##### Visualisering
+
+<figure>
+  <img 
+    src={MainWithAsideAndHero} 
+    alt='Illustrasjon av layout med header og footer, hero/banner øverst og et sentrert innholdsområde med sidepanel til ventre og hovedinnhold til høyre.'
+    />
+</figure>
 
 ### Fullbredde-layout
 
 En fullbredde-layout er viewport-basert og benytter seg av all tilgjengelig plass på skjermen. Det brukes typisk på arbeidsflater og der informasjonen er oppdelt og illustrert i tabeller og diagrammer.
 
 Til en fullbredde-layout har vi disse eksemplene:
-- Kartløsning
-- Dashbord
-- Sidepanel til hovedinnhold (f.eks. til navigasjon eller filtrering)
+
+<FullwidthLayoutCards />
 
 I fullbredde-layout får `Header` en ny modus: padding på venstre og høyre side endres fra `size-10 (40px`) til `size-6 (24px)`. Da kan paddingen i sidepanelet være den samme for at innholdet skal havne på linje med logoen i Header, uten at det blir for trangt. 
 
 #### Fullbredde-layout med sidepanel
 
-<FullWidthWithAsideTable / >
+<FullwidthWithAsideTable / >
 
-{/* ##### Visualisering */}
+##### Visualisering
 
-{/* Kartløsninger og lignende som skal ta opp all plass, skal ikke ha avstander i topp og bunn. Det kan også hende det er mer hensiktsmessig å ha et “sidepanel” som ligger over kartet.  */}
+<figure>
+  <img 
+    src={FullwidthWithAside} 
+    alt='Illustrasjon av fullbredde-layout med header og footer, der hovedinnholdet fyller hele bredden. Et sidepanel er plassert til venstre inne i hovedinnholdet.'
+    />
+</figure>
+
+Kartløsninger og lignende som skal ta opp all plass, skal ikke ha avstander i topp og bunn. Det kan også hende det er mer hensiktsmessig å ha et “sidepanel” som ligger over kartet. 
 
 ##### Minimert sidepanel
 

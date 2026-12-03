@@ -88,3 +88,11 @@
 .list:last-child {
   margin-bottom: 0;
 }
+
+/* .figure {
+  outline: 2px solid red;
+
+  &:has(+ p) {
+    margin-bottom: var(--ds-size-5); 
+  }
+} */
