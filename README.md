@@ -10,7 +10,7 @@ Dokumentasjon, eksempler og komponentoversikt finner du i Storybook på [design.
 
 ## TL;DR aka bare la meg starte
 
-Krever at du har [Node.js 24](https://nodejs.org/)
+Krever at du har [Node.js 26](https://nodejs.org/)
 
 ```sh
 git clone https://github.com/kartverket/kv-designsystem-test.git
@@ -51,7 +51,7 @@ Dette er et pnpm-workspace som styres med [Nx](https://nx.dev/). Alle kommandoer
 ### Forutsetninger
 
 - **Git**
-- **Node.js** `>=24.6.0 <25`
+- **Node.js** `>=26.15.0 < 27`
 - **pnpm** via [Corepack](https://nodejs.org/api/corepack.html). Kjør kommandoen under én gang, så bruker `pnpm` automatisk versjonen repoet er låst til.
 
   ```sh

@@ -33,4 +33,27 @@ body {
       transform: none;
     }
   }
+
+  &:has(.kv-story-settings[data-placement='bottom']) {
+    padding-bottom: 0;
+  }
+}
+
+/** Remove the 8px borders for stories with kv-story-settings to let the settings panel
+span the full width of the view. We need to override Storybook's !important rule */
+.sbdocs .docs-story:has(.kv-story-settings),
+.sbdocs-preview.docs-story-settings .docs-story {
+  .innerZoomElementWrapper > div:first-child {
+    border-inline: none !important;
+  }
+}
+
+/* Iframe contents cannot be matched with :has(). Add a class on the Docs canvas instead. */
+.sbdocs-preview.docs-story-settings-bottom .docs-story {
+  padding-bottom: 0;
+
+  /* Prevent the iframe's inline baseline gap from overflowing the unpadded Docs canvas. */
+  & iframe {
+    display: block;
+  }
 }
