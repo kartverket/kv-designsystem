@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import { EnterIcon, LanguageIcon } from '@navikt/aksel-icons';
+import { StorySettings } from '../../documentation/_shared/StorySettings';
 import { Avatar } from '../avatar/Avatar';
 import { Button } from '../button/Button';
 import { Divider } from '../divider/Divider';
@@ -10,6 +11,7 @@ import { Link } from '../link/Link';
 import { List } from '../list/List';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Search } from '../search/Search';
+import { Switch } from '../switch/Switch';
 import { Header } from './';
 
 const meta = {
@@ -330,102 +332,117 @@ export const WithScroll: Story = {
   },
   parameters: {
     docs: {
+      canvas: {
+        className: 'docs-story-settings docs-story-settings-bottom',
+      },
       story: {
         iframeHeight: '420px',
       },
     },
   },
-  render: (args) => (
-    <>
-      <Header {...args}>
-        <Header.MenuButton popovertarget="with-scroll" />
-        <Header.Menu id="with-scroll">
-          <Header.Nav>
-            <li>
-              <Heading data-size="sm">Eiendom</Heading>
-              <ul>
-                <Header.NavItem href="#">Alt om eiendom</Header.NavItem>
-                <Header.NavItem href="#" aria-current="page">
-                  Tinglysing av eiendom
-                </Header.NavItem>
-                <Header.NavItem href="#">Bestille fra grunnboken</Header.NavItem>
-              </ul>
-            </li>
-            <li>
-              <Heading>Skjema</Heading>
-              <ul>
-                <Header.NavItem href="#">Alle skjema</Header.NavItem>
-                <Header.NavItem href="#">Skjøte</Header.NavItem>
-                <Header.NavItem href="#">Pantedokument</Header.NavItem>
-              </ul>
-            </li>
-          </Header.Nav>
-        </Header.Menu>
-      </Header>
+  render: (args) => {
+    const [hideOnScroll, setHideOnScroll] = useState(true);
 
-      <main style={{ maxWidth: '1296px', margin: '0 auto' }}>
-        <div
-          style={{
-            maxWidth: '70ch',
-            justifyContent: 'left',
-            padding:
-              'var(--ds-size-18) clamp(var(--kvds-frame-padding-inline), 10vw, calc(var(--ds-size-15) * 2))',
-          }}
-        >
-          <Heading
-            data-size="md"
-            level={1}
+    return (
+      <>
+        <Header {...args} hideOnScroll={hideOnScroll}>
+          <Header.MenuButton popovertarget="with-scroll" />
+          <Header.Menu id="with-scroll">
+            <Header.Nav>
+              <li>
+                <Heading data-size="sm">Eiendom</Heading>
+                <ul>
+                  <Header.NavItem href="#">Alt om eiendom</Header.NavItem>
+                  <Header.NavItem href="#" aria-current="page">
+                    Tinglysing av eiendom
+                  </Header.NavItem>
+                  <Header.NavItem href="#">Bestille fra grunnboken</Header.NavItem>
+                </ul>
+              </li>
+              <li>
+                <Heading>Skjema</Heading>
+                <ul>
+                  <Header.NavItem href="#">Alle skjema</Header.NavItem>
+                  <Header.NavItem href="#">Skjøte</Header.NavItem>
+                  <Header.NavItem href="#">Pantedokument</Header.NavItem>
+                </ul>
+              </li>
+            </Header.Nav>
+          </Header.Menu>
+        </Header>
+
+        <main style={{ maxWidth: '1296px', minHeight: '150vh', margin: '0 auto' }}>
+          <div
             style={{
-              marginBottom: 'var(--ds-size-2)',
+              maxWidth: '70ch',
+              justifyContent: 'left',
+              padding:
+                'var(--ds-size-18) clamp(var(--kvds-frame-padding-inline), 10vw, calc(var(--ds-size-15) * 2))',
             }}
           >
-            Tinglysing av eiendom
-          </Heading>
-          <Paragraph>
-            Å tinglyse en eiendom sikrer rettighetene dine og gjør informasjonen tilgjengelig i
-            grunnboken. Når du tinglyser, blir opplysningene offentlige og kan brukes av både
-            myndigheter og private aktører. Dette bidrar til oversiktlige og trygge
-            eiendomstransaksjoner.
-          </Paragraph>
-          <br />
-          <Paragraph>
-            Tinglysingen følger reglene i tinglysingsloven og tilhørende forskrifter. Disse danner
-            rammen for hvordan vi behandler dokumentene dine, og sikrer at rettighetene blir
-            registrert på en korrekt og pålitelig måte.
-          </Paragraph>
-          <Divider
-            style={{
-              margin: 'var(--ds-size-4) 0',
-            }}
+            <Heading
+              data-size="md"
+              level={1}
+              style={{
+                marginBottom: 'var(--ds-size-2)',
+              }}
+            >
+              Tinglysing av eiendom
+            </Heading>
+            <Paragraph>
+              Å tinglyse en eiendom sikrer rettighetene dine og gjør informasjonen tilgjengelig i
+              grunnboken. Når du tinglyser, blir opplysningene offentlige og kan brukes av både
+              myndigheter og private aktører. Dette bidrar til oversiktlige og trygge
+              eiendomstransaksjoner.
+            </Paragraph>
+            <br />
+            <Paragraph>
+              Tinglysingen følger reglene i tinglysingsloven og tilhørende forskrifter. Disse danner
+              rammen for hvordan vi behandler dokumentene dine, og sikrer at rettighetene blir
+              registrert på en korrekt og pålitelig måte.
+            </Paragraph>
+            <Divider
+              style={{
+                margin: 'var(--ds-size-4) 0',
+              }}
+            />
+            <Heading
+              level={2}
+              style={{
+                marginBottom: 'var(--ds-size-2)',
+              }}
+            >
+              Se også
+            </Heading>
+            <List.Unordered
+              style={{
+                listStyle: 'none',
+                padding: 0,
+              }}
+            >
+              <List.Item>
+                <Link href="">Slik følger du saken din i grunnboken</Link>
+              </List.Item>
+              <List.Item>
+                <Link href="">Slik retter du feil i et tinglyst dokument</Link>
+              </List.Item>
+              <List.Item>
+                <Link href="">Veiledning for eiendomsmegler og profesjonelle aktører</Link>
+              </List.Item>
+            </List.Unordered>
+          </div>
+        </main>
+
+        <StorySettings placement="bottom">
+          <Switch
+            label="hideOnScroll"
+            checked={hideOnScroll}
+            onChange={(event) => setHideOnScroll(event.target.checked)}
           />
-          <Heading
-            level={2}
-            style={{
-              marginBottom: 'var(--ds-size-2)',
-            }}
-          >
-            Se også
-          </Heading>
-          <List.Unordered
-            style={{
-              listStyle: 'none',
-              padding: 0,
-            }}
-          >
-            <List.Item>
-              <Link href="">Slik følger du saken din i grunnboken</Link>
-            </List.Item>
-            <List.Item>
-              <Link href="">Slik retter du feil i et tinglyst dokument</Link>
-            </List.Item>
-            <List.Item>
-              <Link href="">Veiledning for eiendomsmegler og profesjonelle aktører</Link>
-            </List.Item>
-          </List.Unordered>
-        </div>
-      </main>
-    </>
-  ),
+        </StorySettings>
+      </>
+    );
+  },
 };
 
 export const ComplexHeader: Story = {

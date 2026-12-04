@@ -1,14 +1,77 @@
-import { Footer, Header, Heading, Link } from '@kv-designsystem/react';
-import { MyCard } from './MyCard';
+import type { ReactNode } from 'react';
+import {
+  Button,
+  ConsentBanner,
+  Footer,
+  Grid,
+  Header,
+  Heading,
+  Link,
+  Paragraph,
+} from '@kv-designsystem/react';
 
-function App() {
+function App({ children }: { children: ReactNode }) {
   return (
-    <div className="layout">
-      <Header applicationHref="#" applicationName="Tjenestetittel" />
+    <Grid gap={0} className="layout">
+      <ConsentBanner>
+        <Heading id="samtykkebanner-tittel" data-size="sm">
+          Får vi samle informasjon om hvordan nettsiden brukes?
+        </Heading>
+        <Paragraph>
+          Hvis du svarer ja, lagrer og analyserer vi informasjon som hjelper oss å forbedre
+          nettsiden. På{' '}
+          <Link href="#" style={{ color: 'inherit' }}>
+            Erklæring om informasjonskapsler
+          </Link>{' '}
+          kan du endre valg og lese mer om hva vi lagrer og hvorfor. Denne finner du alltid nederst
+          på siden
+        </Paragraph>
+        <form
+          method="post"
+          action="/api/consent"
+          style={{ display: 'flex', gap: 'var(--ds-size-4)' }}
+        >
+          <Button name="action" type="submit">
+            Ja
+          </Button>
+          <Button name="action" type="submit">
+            Nei
+          </Button>
+        </form>
+        <Paragraph data-size="sm">
+          Vi lagrer også nødvendig informasjon som ikke kan velges bort. Dette gjør at nettsiden
+          fungerer og er trygg.
+        </Paragraph>
+      </ConsentBanner>
+      <Header applicationHref="#" applicationName="Tjenestetittel">
+        <Header.MenuButton popovertarget="with-scroll" />
+        <Header.Menu id="with-scroll">
+          <Header.Nav>
+            <li>
+              <Heading data-size="sm">Eiendom</Heading>
+              <ul>
+                <Header.NavItem href="#">Alt om eiendom</Header.NavItem>
+                <Header.NavItem href="#" aria-current="page">
+                  Tinglysing av eiendom
+                </Header.NavItem>
+                <Header.NavItem href="#">Bestille fra grunnboken</Header.NavItem>
+              </ul>
+            </li>
+            <li>
+              <Heading>Skjema</Heading>
+              <ul>
+                <Header.NavItem href="#">Alle skjema</Header.NavItem>
+                <Header.NavItem href="#">Skjøte</Header.NavItem>
+                <Header.NavItem href="#">Pantedokument</Header.NavItem>
+              </ul>
+            </li>
+          </Header.Nav>
+        </Header.Menu>
+      </Header>
 
-      <div className="content">
-        <MyCard />
-      </div>
+      <main id="main" tabIndex={-1} className="main-container">
+        {children}
+      </main>
 
       <Footer>
         <Footer.List>
@@ -22,8 +85,8 @@ function App() {
             </Link>
           </Footer.Item>
           <Footer.Item>
-            <span>E-post:{'  '}</span>
-            <Link aria-label="Send e-post til Kartverket" href="mailto:post@kartverket.no">
+            <span>E-post: </span>
+            <Link href="mailto:post@kartverket.no" aria-label="Send e-post til Kartverket">
               post@kartverket.no
             </Link>
           </Footer.Item>
@@ -57,7 +120,7 @@ function App() {
           </Footer.Item>
         </Footer.List>
       </Footer>
-    </div>
+    </Grid>
   );
 }
 

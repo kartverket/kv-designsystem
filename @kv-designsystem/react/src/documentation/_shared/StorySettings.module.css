@@ -1,0 +1,15 @@
+.root {
+  position: fixed;
+  inset-inline: 0;
+  border-radius: 0;
+}
+
+.root[data-placement='top'] {
+  top: 0;
+  border-width: 0 0 var(--ds-border-width-default) 0;
+}
+
+.root[data-placement='bottom'] {
+  bottom: 0;
+  border-width: var(--ds-border-width-default) 0 0 0;
+}

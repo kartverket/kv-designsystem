@@ -18,11 +18,11 @@
   z-index: 1000;
   transition: transform 0.2s ease-in-out;
 
-  &.visible {
+  &[data-scroll-state='visible'] {
     transform: translateY(0);
   }
 
-  &.hidden {
+  &[data-scroll-state='hidden'] {
     transform: translateY(-100%);
   }
 }

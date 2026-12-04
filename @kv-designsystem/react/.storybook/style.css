@@ -33,4 +33,26 @@ body {
       transform: none;
     }
   }
+
+  &:has(.kvdsc-story-settings[data-placement='bottom']) {
+    padding-bottom: 0;
+  }
+
+  &:has(.kvdsc-story-settings) .innerZoomElementWrapper > div:first-child {
+    border-inline: none !important;
+  }
+}
+
+.sbdocs-preview.docs-story-settings .docs-story .innerZoomElementWrapper > div:first-child {
+  border-inline: none !important;
+}
+
+/* Iframe contents cannot be matched with :has(). Add a class on the Docs canvas instead. */
+.sbdocs-preview.docs-story-settings-bottom .docs-story {
+  padding-bottom: 0;
+
+  /* Prevent the iframe's inline baseline gap from overflowing the unpadded Docs canvas. */
+  & iframe {
+    display: block;
+  }
 }
