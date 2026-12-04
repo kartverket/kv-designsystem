@@ -10,8 +10,8 @@ catalog:
   '@digdir/designsystemet-react': ^1.23
   '@digdir/designsystemet-types': ^1.23
   '@navikt/aksel-icons': ^8.16.1
-  '@nx/eslint-plugin': 23.3.0
-  '@nx/js': 23.3.0
+  '@nx/eslint-plugin': 24.1.0
+  '@nx/js': 24.1.0
   '@radix-ui/react-slot': ^1.3.3
   '@storybook/addon-a11y': ^10.6.2
   '@storybook/addon-docs': ^10.6.2
@@ -33,7 +33,7 @@ catalog:
   eslint-plugin-import: ^2.32.0
   eslint-plugin-storybook: ^10.6.7
   madge: ^8.0.0
-  nx: 23.3.0
+  nx: 24.1.0
   oxfmt: ^0.72.0
   oxlint: ^1.93.0
   oxlint-tsgolint: ^7.0.2007
@@ -70,7 +70,7 @@ overrides:
   nx>undici: ^7.29.1
   fast-uri@>=3.0.0 <3.1.9: ^3.1.9
   glob@>=9.0.0 <14.0.2: ^14.0.3
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
   qs@>=6.7.0 <6.16.1: ^6.16.1
   zod@<4.6.6: ^4.6.6
 
@@ -84,6 +84,3 @@ packageExtensions:
         optional: true
       react:
         optional: true
-
-patchedDependencies:
-  nx@23.3.0: patches/nx@23.3.0.patch
