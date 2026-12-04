@@ -126,133 +126,70 @@ export const Preview: Story = {
   ),
 };
 
-export const Horizontal: Story = {
-  args: { listOrientation: 'horizontal', pairOrientation: 'vertical', listColumnMinWidth: 250 },
-  parameters: horizontalStackedPairControls,
-  render: (args, { viewMode, initialArgs }) => {
-    const exampleArgs = viewMode === 'docs' ? initialArgs : args;
-    return (
-      <div>
-        <div style={exampleTagsStyle}>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            listOrientation="{exampleArgs.listOrientation ?? 'vertical'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            pairOrientation="{exampleArgs.pairOrientation ?? 'horizontal'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            listColumnMinWidth={exampleArgs.listColumnMinWidth ?? 350}
-          </Tag>
-        </div>
-        <DescriptionList {...exampleArgs}>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Adresse</DescriptionList.Term>
-            <DescriptionList.Description>
-              Kartverksveien 21, 3507 Hønefoss
-            </DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
-            <DescriptionList.Description>38</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Bruksnummer</DescriptionList.Term>
-            <DescriptionList.Description>12</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Kommunenummer</DescriptionList.Term>
-            <DescriptionList.Description>3305</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Eiendomstype</DescriptionList.Term>
-            <DescriptionList.Description>Boligeiendom</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Fylkesnummer</DescriptionList.Term>
-            <DescriptionList.Description>33</DescriptionList.Description>
-          </DescriptionList.Item>
-        </DescriptionList>
-      </div>
-    );
+const layouts = [
+  { title: 'Par og innhold under hverandre', listOrientation: 'vertical', pairOrientation: 'vertical' },
+  {
+    title: 'Par i kolonner, innhold under hverandre',
+    listOrientation: 'horizontal',
+    pairOrientation: 'vertical',
   },
-};
+  {
+    title: 'Par i kolonner, innhold ved siden av hverandre',
+    listOrientation: 'horizontal',
+    pairOrientation: 'horizontal',
+  },
+] as const;
 
-export const VerticalPairs: Story = {
-  args: { listOrientation: 'vertical', pairOrientation: 'vertical' },
-  parameters: { controls: { include: ['gap', 'rowGap'] } },
-  render: (args, { viewMode, initialArgs }) => {
-    const exampleArgs = viewMode === 'docs' ? initialArgs : args;
-    return (
-      <div>
-        <div style={exampleTagsStyle}>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            listOrientation="{exampleArgs.listOrientation ?? 'vertical'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            pairOrientation="{exampleArgs.pairOrientation ?? 'horizontal'}"
-          </Tag>
-        </div>
-        <DescriptionList {...exampleArgs}>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Adresse</DescriptionList.Term>
-            <DescriptionList.Description>
-              Kartverksveien 21, 3507 Hønefoss
-            </DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
-            <DescriptionList.Description>38</DescriptionList.Description>
-          </DescriptionList.Item>
-        </DescriptionList>
-      </div>
-    );
-  },
-};
+const layoutItems = [
+  { term: 'Adresse', description: 'Kartverksveien 21, 3507 Hønefoss' },
+  { term: 'Gårdsnummer', description: '38' },
+  { term: 'Bruksnummer', description: '12' },
+  { term: 'Kommunenummer', description: '3305' },
+  { term: 'Eiendomstype', description: 'Boligeiendom' },
+  { term: 'Fylkesnummer', description: '33' },
+] as const;
 
-export const HorizontalPairs: Story = {
-  args: { listOrientation: 'horizontal', pairOrientation: 'horizontal' },
-  parameters: horizontalSideBySidePairControls,
-  render: (args, { viewMode, initialArgs }) => {
-    const exampleArgs = viewMode === 'docs' ? initialArgs : args;
-    return (
-      <div>
-        <div style={exampleTagsStyle}>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            listOrientation="{exampleArgs.listOrientation ?? 'vertical'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            pairOrientation="{exampleArgs.pairOrientation ?? 'horizontal'}"
-          </Tag>
-        </div>
-        <DescriptionList {...exampleArgs}>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Adresse</DescriptionList.Term>
-            <DescriptionList.Description>Kartverksveien 21</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
-            <DescriptionList.Description>38</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Bruksnummer</DescriptionList.Term>
-            <DescriptionList.Description>12</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Kommunenummer</DescriptionList.Term>
-            <DescriptionList.Description>3305</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Eiendomstype</DescriptionList.Term>
-            <DescriptionList.Description>Boligeiendom</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Fylkesnummer</DescriptionList.Term>
-            <DescriptionList.Description>33</DescriptionList.Description>
-          </DescriptionList.Item>
-        </DescriptionList>
-      </div>
-    );
-  },
+export const Layouts: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--ds-size-6)' }}>
+      {layouts.map(({ title, listOrientation, pairOrientation }) => (
+        <section
+          key={title}
+          style={{
+            padding: 'var(--ds-size-4)',
+            outline: '1px dashed var(--ds-color-neutral-border-default)',
+          }}
+        >
+          <Heading level={3} data-size="xs">
+            {title}
+          </Heading>
+          <div style={{ ...exampleTagsStyle, marginTop: 'var(--ds-size-2)' }}>
+            <Tag data-color="neutral" data-size="sm" variant="outline">
+              listOrientation="{listOrientation}"
+            </Tag>
+            <Tag data-color="neutral" data-size="sm" variant="outline">
+              pairOrientation="{pairOrientation}"
+            </Tag>
+          </div>
+          <DescriptionList
+            listOrientation={listOrientation}
+            pairOrientation={pairOrientation}
+            listColumnMinWidth={
+              listOrientation === 'horizontal' && pairOrientation === 'vertical' ? 250 : undefined
+            }
+          >
+            {layoutItems.map(({ term, description }) => (
+              <DescriptionList.Item key={term}>
+                <DescriptionList.Term>{term}</DescriptionList.Term>
+                <DescriptionList.Description>{description}</DescriptionList.Description>
+              </DescriptionList.Item>
+            ))}
+          </DescriptionList>
+        </section>
+      ))}
+    </div>
+  ),
 };
 
 export const FluidTermWidth: Story = {

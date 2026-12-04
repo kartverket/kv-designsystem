@@ -5,36 +5,29 @@ import * as DescriptionListStories from './DescriptionList.stories';
 
 # DescriptionList
 
-Bruk `DescriptionList` til å vise opplysninger som hører sammen, for eksempel adresse og gårdsnummer for en eiendom. Listen bruker HTML-elementene `dl`, `dt` og `dd`. Legg `DescriptionList.Term` og deretter `DescriptionList.Description` direkte i hvert `DescriptionList.Item`.
+`DescriptionList` viser opplysninger i par, for eksempel nøkkelinformasjon om en eiendom eller en oppsummering av svar i et skjema. Legg hvert par i `DescriptionList.Item`, med `DescriptionList.Term` som navn på opplysningen og `DescriptionList.Description` som innhold.
 
 <Primary />
 <Controls of={DescriptionListStories.Preview} />
 
-## Plasser parene
+**Bruk `DescriptionList` når**
+- opplysningene er relatert og bør grupperes visuelt
+- hver opplysning trenger en tydelig etikett
+- brukeren skal kunne skanne flere nøkkelopplysninger raskt
 
-`listOrientation` styrer om parene står under eller ved siden av hverandre. `pairOrientation` styrer om termen og beskrivelsen står under eller ved siden av hverandre i hvert par. Velg retningene uavhengig av hverandre.
+**Unngå `DescriptionList` når**
+- brukeren skal sammenligne flere objekter på tvers av opplysninger – bruk heller en [`Table`](/docs/components-table--docs)
+- innholdet ikke består av par med navn og tilhørende opplysning – bruk heller en `List` eller vanlig tekst
 
-I Controls for Preview kan du endre begge retningene. Eksemplene lenger ned beholder sine verdier på denne siden; åpne et eksempel som egen story for å prøve dets Controls.
+## Liste- og paroppsett
 
-### Par under hverandre
-
-Som standard står parene under hverandre, mens termen og beskrivelsen står ved siden av hverandre. Termene deler én kolonne, slik at beskrivelsene flukter.
+Som standard står parene under hverandre, med term og beskrivelse ved siden av hverandre. Bruk `listOrientation` til å plassere parene i listen og `pairOrientation` til å plassere term og beskrivelse i hvert par.
 
 <Canvas of={DescriptionListStories.Preview} />
 
-Sett `pairOrientation="vertical"` hvis du vil stable termen og beskrivelsen i hvert par.
+Eksemplene viser tre andre oppsett med de samme opplysningene. Når parene står ved siden av hverandre, har de like brede kolonner som brytes til en ny rad når det blir trangt. I eksemplet med term og beskrivelse under hverandre er `listColumnMinWidth` satt til 250 for å få plass til flere kolonner (standard: 350).
 
-<Canvas of={DescriptionListStories.VerticalPairs} />
-
-### Par ved siden av hverandre
-
-Sett `listOrientation="horizontal"` for å plassere parene i like brede kolonner. De brytes til en ny rad når det blir trangt, og kolonnene flukter mellom radene. Når term og beskrivelse står under hverandre, kan du styre foretrukket minste kolonnebredde med `listColumnMinWidth` (standard: 350). Eksemplet bruker 250 for å få plass til flere kolonner:
-
-<Canvas of={DescriptionListStories.Horizontal} />
-
-Eller du kan plassere termen og beskrivelsen ved siden av hverandre:
-
-<Canvas of={DescriptionListStories.HorizontalPairs} />
+<Canvas of={DescriptionListStories.Layouts} />
 
 ## Tilpass til smale flater
 
@@ -62,6 +55,7 @@ I en horisontal liste med term og beskrivelse ved siden av hverandre er den fore
 
 <Canvas of={DescriptionListStories.CustomPairWidths} />
 
+Termene deler én kolonne, slik at beskrivelsene flukter.
 Sett `fluidTermWidth` for at hver beskrivelse skal følge rett etter sin egen term, uten at beskrivelsene flukter mellom parene. Dette gjelder når `pairOrientation="horizontal"`, også i en horisontal liste som brytes til én kolonne. `pairGap` er avstanden mellom term og beskrivelse; `columnGap` er avstanden mellom listekolonner. Med flytende termer bruker en horisontal liste `listColumnMinWidth` (standard: 350) til å avgjøre hvor mange kolonner det er plass til, i stedet for `termWidth` og `descriptionMinWidth`. Smale par stables fortsatt ved `pairForceVerticalBelow`.
 
 <Canvas of={DescriptionListStories.FluidTermWidth} />
