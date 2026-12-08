@@ -79,7 +79,8 @@
       "{workspaceRoot}/.github/workflows/build.yml",
       "{workspaceRoot}/.github/actions/setup/action.yml",
       "{workspaceRoot}/pnpm-lock.yaml",
-      "{workspaceRoot}/pnpm-workspace.yaml"
+      "{workspaceRoot}/pnpm-workspace.yaml",
+      "{workspaceRoot}/tsconfig.base.json"
     ],
     "default": ["{projectRoot}/**/*", "sharedGlobals"]
   },
