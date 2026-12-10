@@ -51,6 +51,7 @@
     "@digdir/designsystemet-css": "catalog:",
     "@digdir/designsystemet-react": "catalog:",
     "@digdir/designsystemet-types": "catalog:",
+    "@digdir/designsystemet-web": "catalog:",
     "@kv-designsystem/css": "workspace:*",
     "@kv-designsystem/theme": "workspace:*",
     "@navikt/aksel-icons": "catalog:",

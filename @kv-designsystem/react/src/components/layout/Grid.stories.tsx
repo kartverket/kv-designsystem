@@ -4,7 +4,7 @@ import { Button } from '../button/Button';
 import { Card } from '../card/Card';
 import { Heading } from '../typography/heading/Heading';
 import { Paragraph } from '../typography/paragraph/Paragraph';
-import { Search } from '../search/Search';
+import { Search } from '../search';
 import { Tag } from '../tag/Tag';
 import { Textfield } from '../textfield/Textfield';
 import { Fieldset } from '../fieldset/Fieldset';

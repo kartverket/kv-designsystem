@@ -9,7 +9,7 @@ import { Heading } from '../typography/heading/Heading';
 import { Link } from '../link/Link';
 import { List } from '../list/List';
 import { Paragraph } from '../typography/paragraph/Paragraph';
-import { Search } from '../search/Search';
+import { Search } from '../search';
 import { Header } from './';
 
 const meta = {

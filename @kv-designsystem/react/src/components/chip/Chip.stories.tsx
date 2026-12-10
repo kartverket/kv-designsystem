@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Search } from '../search/Search';
+import { Search } from '../search';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Grid } from '../layout/Grid';
 import { Flex } from '../layout/Flex';

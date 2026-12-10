@@ -31,7 +31,7 @@ export * from './logo/Logo';
 export * from './pagination/Pagination';
 export * from './popover/Popover';
 export * from './radio/Radio';
-export * from './search/Search';
+export * from './search';
 export * from './select/Select';
 export * from './skeleton/Skeleton';
 export * from './skipLink/SkipLink';

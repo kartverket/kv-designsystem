@@ -8,7 +8,7 @@ import { screenReaderTextArgType } from '../../../.storybook/utils/screenReaderT
 import { Grid } from '../layout/Grid';
 import { Flex } from '../layout/Flex';
 import { subcomponents } from './docs/subcomponents';
-import { Search } from './Search';
+import { Search } from './';
 
 // Not a prop, but a data attribute Search reads its screen reader text from. Added so Controls
 // shows the replacement for the deprecated prop `aria-label` on Search.Clear.

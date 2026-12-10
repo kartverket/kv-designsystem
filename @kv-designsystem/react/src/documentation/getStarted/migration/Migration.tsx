@@ -265,8 +265,8 @@ const modernOnly: Row[] = [
   { kvib: 'Rating', ds: '—', note: 'Ingen erstatning.' },
   {
     kvib: 'Search',
-    ds: 'Input',
-    note: 'Search er utgått i Designsystemet. Bruk Input med type="search" i et Field, og eventuelt en Button med type="submit".',
+    ds: 'Search + Search.Input/.Clear/.Button',
+    note: 'Search er fjernet i Designsystemet 2.0, men Kartverket viderefører den i sitt eget designsystem.',
   },
   {
     kvib: 'SearchAsync',
