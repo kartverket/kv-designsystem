@@ -16,14 +16,19 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  transition: transform 0.2s ease-in-out;
-
-  &.visible {
-    transform: translateY(0);
-  }
+  /*
+   * Hide by moving the sticky offset rather than using transform: a negative top only applies once the
+   * header is stuck, so content above it (e.g. ConsentBanner) is never overlapped. Animating top triggers
+   * layout, which is acceptable for a single header.
+   */
+  transition: top 0.2s ease-in-out;
 
   &.hidden {
-    transform: translateY(-100%);
+    top: calc(-1 * var(--kvdsc-header-height));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 

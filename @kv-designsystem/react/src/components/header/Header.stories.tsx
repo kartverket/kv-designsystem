@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { EnterIcon, LanguageIcon } from '@navikt/aksel-icons';
 import { Avatar } from '../avatar/Avatar';
 import { Button } from '../button/Button';
+import { ConsentBanner } from '../consentBanner/ConsentBanner';
 import { Divider } from '../divider/Divider';
 import { Dropdown } from '../dropdown/Dropdown';
 import { Heading } from '../typography/heading/Heading';
@@ -420,6 +421,53 @@ export const WithScroll: Story = {
             </List.Item>
           </List.Unordered>
         </div>
+      </main>
+    </>
+  ),
+};
+
+export const WithScrollAndConsentBanner: Story = {
+  args: {
+    applicationName: 'Tjenestetittel',
+    applicationHref: '#',
+  },
+  parameters: {
+    docs: {
+      disable: true,
+    },
+  },
+  render: (args) => (
+    <>
+      <ConsentBanner>
+        <Heading id="samtykkebanner-tittel" data-size="sm">
+          Får vi samle informasjon om hvordan nettsiden brukes?
+        </Heading>
+        <Paragraph>
+          Hvis du svarer ja, lagrer og analyserer vi informasjon som hjelper oss å forbedre
+          nettsiden.
+        </Paragraph>
+        <div style={{ display: 'flex', gap: 'var(--ds-size-4)' }}>
+          <Button>Ja</Button>
+          <Button>Nei</Button>
+        </div>
+      </ConsentBanner>
+      <Header {...args}>
+        <Header.MenuButton popovertarget="with-scroll-and-consent" />
+        <Header.Menu id="with-scroll-and-consent">
+          <Header.Nav>
+            <Header.NavItem href="#">Alt om eiendom</Header.NavItem>
+            <Header.NavItem href="#">Bestille fra grunnboken</Header.NavItem>
+          </Header.Nav>
+        </Header.Menu>
+      </Header>
+      <main id="main" style={{ maxWidth: '1296px', margin: '0 auto', padding: 'var(--ds-size-6)' }}>
+        {Array.from({ length: 20 }, (_, i) => (
+          <Paragraph key={i} style={{ marginBottom: 'var(--ds-size-4)' }}>
+            Å tinglyse en eiendom sikrer rettighetene dine og gjør informasjonen tilgjengelig i
+            grunnboken. Når du tinglyser, blir opplysningene offentlige og kan brukes av både
+            myndigheter og private aktører.
+          </Paragraph>
+        ))}
       </main>
     </>
   ),
