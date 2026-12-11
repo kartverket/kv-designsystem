@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import { EnterIcon, LanguageIcon } from '@navikt/aksel-icons';
 import { Avatar } from '../avatar/Avatar';
 import { Button } from '../button/Button';
-import { ConsentBanner } from '../consentBanner/ConsentBanner';
 import { Divider } from '../divider/Divider';
 import { Dropdown } from '../dropdown/Dropdown';
 import { Heading } from '../typography/heading/Heading';
