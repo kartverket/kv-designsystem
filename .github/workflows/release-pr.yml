@@ -124,7 +124,12 @@ jobs:
           git push --force origin "$BRANCH"
           # Pull requests opened with GITHUB_TOKEN don't trigger other workflows, so the
           # Build workflow won't run on this PR. It runs on main after the merge instead.
-          if ! gh pr view "$BRANCH" --json url --jq .url 2>/dev/null; then
+          # Only an open pull request counts: `gh pr view <branch>` also finds closed ones,
+          # so re-running after closing a release PR for the same version opened nothing.
+          OPEN_PR=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [ -n "$OPEN_PR" ]; then
+            echo "Updated the open pull request: $OPEN_PR"
+          else
             gh pr create --base main --head "$BRANCH" \
               --title "chore(release): $VERSION" --body-file release-notes.md \
             || echo "::warning::Could not open the pull request. Open it manually: ${{ github.server_url }}/${{ github.repository }}/compare/main...$BRANCH"
