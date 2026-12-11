@@ -1,7 +1,7 @@
 import cl from 'clsx/lite';
 import type { Size } from '@digdir/designsystemet-types';
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import './header.css';
 import { PublicBrand, InternalBrand } from './HeaderBrand';
 
@@ -11,6 +11,11 @@ type BaseHeaderProps = HTMLAttributes<HTMLElement> & {
    * Select from predefined sizes.
    */
   'data-size'?: Size;
+  /**
+   * Automatically hides the header while scrolling down and shows it while scrolling up.
+   * @default true
+   */
+  hideOnScroll?: boolean;
 };
 
 /**
@@ -20,65 +25,100 @@ type BaseHeaderProps = HTMLAttributes<HTMLElement> & {
  * - `variant="public"` with name + href → full logo + divider + application link
  * - `variant="internal"` with name + href → Kartverket symbol + application link
  */
-export type HeaderProps = BaseHeaderProps &
-  (
-    | {
-        /**
-         * Header variant.
-         * @default 'public'
-         */
-        variant?: 'public';
-        applicationName?: undefined;
-        applicationHref?: undefined;
-      }
-    | {
-        /**
-         * Header variant.
-         * @default 'public'
-         */
-        variant?: 'public';
-        /** The name of the application, displayed in the header. */
-        applicationName: string;
-        /** The URL applicationName links to. */
-        applicationHref: string;
-      }
-    | {
-        /** Header variant. */
-        variant: 'internal';
-        /**
-         * The name of the application, displayed in the header.
-         * Required for the internal variant.
-         */
-        applicationName: string;
-        /**
-         * The URL applicationName links to.
-         * Required for the internal variant.
-         */
-        applicationHref: string;
-      }
-  );
+export type HeaderProps = (
+  | {
+      /**
+       * Header variant.
+       * @default 'public'
+       */
+      variant?: 'public';
+      applicationName?: undefined;
+      applicationHref?: undefined;
+    }
+  | {
+      /**
+       * Header variant.
+       * @default 'public'
+       */
+      variant?: 'public';
+      /** The name of the application, displayed in the header. */
+      applicationName: string;
+      /** The URL applicationName links to. */
+      applicationHref: string;
+    }
+  | {
+      /** Header variant. */
+      variant: 'internal';
+      /**
+       * The name of the application, displayed in the header.
+       * Required for the internal variant.
+       */
+      applicationName: string;
+      /**
+       * The URL applicationName links to.
+       * Required for the internal variant.
+       */
+      applicationHref: string;
+    }
+) &
+  BaseHeaderProps;
 
 export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
-  { variant = 'public', applicationName, applicationHref, children, className, ...rest },
+  {
+    variant = 'public',
+    applicationName,
+    applicationHref,
+    hideOnScroll = true,
+    children,
+    className,
+    ...rest
+  },
   ref,
 ) {
   const [showHeader, setShowHeader] = useState(true);
-  const lastScrollY = useRef(0);
 
   useEffect(() => {
+    if (!hideOnScroll) {
+      setShowHeader(true);
+      return;
+    }
+
+    let lastScrollY = Math.max(0, window.scrollY);
+    let directionStartY = lastScrollY;
+    let direction: 'up' | 'down' | null = null;
+    let isVisible = true;
+
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      // Show header when scrolling up, hide when scrolling down
-      if (currentScrollY > lastScrollY.current && currentScrollY > 75) {
-        setShowHeader(false);
-      } else {
-        setShowHeader(true);
+      const currentScrollY = Math.max(0, window.scrollY);
+      const delta = currentScrollY - lastScrollY;
+
+      if (currentScrollY <= 75) {
+        direction = null;
+        directionStartY = currentScrollY;
+        if (!isVisible) {
+          isVisible = true;
+          setShowHeader(true);
+        }
+      } else if (delta !== 0) {
+        const nextDirection = delta > 0 ? 'down' : 'up';
+        if (nextDirection !== direction) {
+          direction = nextDirection;
+          directionStartY = lastScrollY;
+        }
+
+        if (Math.abs(currentScrollY - directionStartY) >= 10) {
+          const shouldShow = nextDirection === 'up';
+          if (isVisible !== shouldShow) {
+            isVisible = shouldShow;
+            setShowHeader(shouldShow);
+          }
+        }
       }
-      lastScrollY.current = currentScrollY;
+      lastScrollY = currentScrollY;
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [hideOnScroll]);
 
   let brand: ReactNode;
   if (variant === 'internal') {
@@ -99,9 +139,10 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
 
   return (
     <header
-      className={cl('header', showHeader ? 'visible' : 'hidden', className)}
+      className={cl('header', className)}
       ref={ref}
       {...rest}
+      data-scroll-state={hideOnScroll && !showHeader ? 'hidden' : undefined}
     >
       <div className="header-container">
         {brand}
