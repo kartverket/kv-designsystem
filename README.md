@@ -10,7 +10,7 @@ Dokumentasjon, eksempler og komponentoversikt finner du i Storybook på [design.
 
 ## TL;DR aka bare la meg starte
 
-Krever at du har [Node.js 24](https://nodejs.org/)
+Krever at du har [Node.js 26](https://nodejs.org/)
 
 ```sh
 git clone https://github.com/kartverket/kv-designsystem-test.git
@@ -51,7 +51,7 @@ Dette er et pnpm-workspace som styres med [Nx](https://nx.dev/). Alle kommandoer
 ### Forutsetninger
 
 - **Git**
-- **Node.js** `>=24.6.0 <25`
+- **Node.js** `>=26.15.0 < 27`
 - **pnpm** via [Corepack](https://nodejs.org/api/corepack.html). Kjør kommandoen under én gang, så bruker `pnpm` automatisk versjonen repoet er låst til.
 
   ```sh
@@ -122,7 +122,23 @@ Se [`test-apps/README.md`](./test-apps/README.md) for flere kommandoer.
 
 ## Designtokens
 
-Kilden til designtokens ligger i [`design-tokens`](./design-tokens) som DTCG-JSON, og bygges med Designsystemet-CLI-et til CSS, et Tailwind-preset og TypeScript-typer. Det finnes to temaer: `green` og `blue`.
+Designtokens ligger i [`design-tokens`](./design-tokens) og bygges med [Designsystemet-CLI-et](https://www.npmjs.com/package/@digdir/designsystemet). Det finnes to temaer: `green` og `blue`.
+
+Temaene (farger, border-radius og overstyringer) defineres i [`design-tokens/designsystemet.config.json`](./design-tokens/designsystemet.config.json). Feltet `output` i samme fil styrer hva CLI-et lager:
+
+| Output          | Mappe                | Innhold                                                 |
+| --------------- | -------------------- | ------------------------------------------------------- |
+| `design-tokens` | `design-tokens/src`  | DTCG-JSON generert fra temaene (sjekket inn)            |
+| `css`           | `design-tokens/dist` | CSS per tema og et Tailwind-preset (`"tailwind": "v3"`) |
+| `types`         | `design-tokens/dist` | TypeScript-typer for temafargene                        |
+
+```sh
+pnpm nx build design-tokens   # kjører `designsystemet` i design-tokens
+```
+
+Alle tre mappene tømmes og genereres på nytt ved hvert bygg (`cleanDir`), så gjør endringer i `designsystemet.config.json`, ikke direkte i `src`. Etter en endring i tokens eller en oppgradering av `@digdir/designsystemet` må du bygge på nytt og sjekke inn det som endrer seg i `design-tokens/src` og `@kv-designsystem/theme/dist`. CI feiler hvis et bygg endrer sporede filer.
+
+Når en ny versjon av CLI-et endrer konfigurasjonsformatet, stopper bygget og ber om en migrering. Kjør da `pnpm exec designsystemet` i `design-tokens` lokalt, godta migreringen og sjekk inn den oppdaterte konfigurasjonen.
 
 ```
 design-tokens (kilde, privat)
@@ -149,3 +165,9 @@ Mens vi er i alfa øker hver release bare tallet etter `alpha`, også ved breaki
 - Skriv commit-meldinger etter [Conventional Commits](https://www.conventionalcommits.org/), siden de styrer versjoneringen.
 - Fyll ut sjekklisten i PR-malen.
 - Kjør `pnpm build` før du åpner en PR. Det er det samme som CI kjører.
+
+## Thanks
+
+<a href="https://www.chromatic.com/"><img src="https://user-images.githubusercontent.com/321738/84662277-e3db4f80-af1b-11ea-88f5-91d67a5e59f6.png" width="153" height="30" alt="Chromatic" /></a>
+
+Thanks to [Chromatic](https://www.chromatic.com/) for providing the visual testing platform that helps us review UI changes and catch visual regressions.

@@ -38,11 +38,12 @@ jobs:
 
       - name: Publish Storybook to Chromatic
         # Always run for a main-branch push or manual dispatches.
-        # For pull_request events, only run when @kv-designsystem/react is actually affected.
+        # For pull_request events, only run when @kv-designsystem/react is actually affected,
+        # and not for Dependabot: its runs can't read CHROMATIC_PROJECT_TOKEN.
         if: >
           github.event_name == 'push' ||
           github.event_name == 'workflow_dispatch' ||
-          steps.affected.outputs.run == 'true'
+          (steps.affected.outputs.run == 'true' && github.actor != 'dependabot[bot]')
         uses: chromaui/action@v18
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
