@@ -31,3 +31,5 @@ export function MyCard() {
     </Card>
   );
 }
+
+export default MyCard;

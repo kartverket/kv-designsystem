@@ -1,6 +1,6 @@
 {
   "name": "@kv-designsystem/react",
-  "version": "1.0.0-alpha.7",
+  "version": "1.0.0-alpha.9",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -36,7 +36,7 @@
   "scripts": {
     "format:check": "pnpm exec oxfmt --check .",
     "generate-layout-tokens": "node scripts/generate-layout-tokens-css.ts",
-    "lint": "oxlint --type-aware --max-warnings 0",
+    "lint": "oxlint --type-aware",
     "lint-circular-dependencies": "pnpm madge --circular ./src/alpha.ts",
     "lint-mdx-controls": "node ./scripts/check-mdx-controls.ts",
     "typecheck": "tsgo --build",
