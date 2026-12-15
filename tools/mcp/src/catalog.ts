@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import { readLocalSources } from './local-sources.js';
 import { under } from './config.js';
 import { resolveModule } from './exports.js';
