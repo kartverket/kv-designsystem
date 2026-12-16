@@ -51,7 +51,7 @@ export default defineConfig({
       fileName: 'alpha',
       formats: ['es', 'cjs'],
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: [...dependencies, ...dependenciesSubmodules],
       output: {
         // Mainly for Next.js: React Server Components load a build of React
