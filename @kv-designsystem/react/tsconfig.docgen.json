@@ -1,7 +1,5 @@
-// Used by Storybook's docgen (see .storybook/main.ts). Same as tsconfig.lib.json, except that it
-// also includes docs/ folders. They hold Storybook-only files that docgen needs to read, but that
-// shouldn't be in the library build. E.g. card/docs/subcomponents.tsx lists Card.Block, so
-// Controls can show its props: docgen doesn't find subcomponents of Digdir's compound components.
+// Used by Storybook's server-side docgen (see .storybook/main.ts). Unlike tsconfig.lib.json,
+// this includes Storybook-only docs/ files that describe compound subcomponents.
 {
   "extends": "./tsconfig.lib.json",
   "exclude": [
