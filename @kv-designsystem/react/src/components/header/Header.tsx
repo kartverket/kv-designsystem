@@ -75,13 +75,14 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
   },
   ref,
 ) {
-  const [showHeader, setShowHeader] = useState(true);
+  const [scrollState, setScrollState] = useState({ hideOnScroll, showHeader: true });
+  if (scrollState.hideOnScroll !== hideOnScroll) {
+    setScrollState({ hideOnScroll, showHeader: true });
+  }
+  const showHeader = scrollState.hideOnScroll === hideOnScroll ? scrollState.showHeader : true;
 
   useEffect(() => {
-    if (!hideOnScroll) {
-      setShowHeader(true);
-      return;
-    }
+    if (!hideOnScroll) return;
 
     let lastScrollY = Math.max(0, window.scrollY);
     let directionStartY = lastScrollY;
@@ -97,7 +98,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
         directionStartY = currentScrollY;
         if (!isVisible) {
           isVisible = true;
-          setShowHeader(true);
+          setScrollState({ hideOnScroll, showHeader: true });
         }
       } else if (delta !== 0) {
         const nextDirection = delta > 0 ? 'down' : 'up';
@@ -110,7 +111,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
           const shouldShow = nextDirection === 'up';
           if (isVisible !== shouldShow) {
             isVisible = shouldShow;
-            setShowHeader(shouldShow);
+            setScrollState({ hideOnScroll, showHeader: shouldShow });
           }
         }
       }

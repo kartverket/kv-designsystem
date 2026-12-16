@@ -4,14 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, createFilter } from 'vite';
 import react from '@vitejs/plugin-react';
 import ts from 'typescript';
-import tsConfigPaths from 'vite-tsconfig-paths';
 import dts from 'vite-plugin-dts';
 import type { Plugin as VitePlugin } from 'vite';
 
 // https://vite.dev/config/
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
-import pkg from './package.json';
+import pkg from './package.json' with { type: 'json' };
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -30,7 +29,6 @@ export default defineConfig({
   plugins: [
     react(),
     processComponentCss(),
-    tsConfigPaths(),
     dts({
       entryRoot: 'src',
       tsconfigPath: join(__dirname, 'tsconfig.lib.json'),
@@ -68,6 +66,7 @@ export default defineConfig({
     },
   },
   resolve: {
+    tsconfigPaths: true,
     alias: {
       src: resolve(__dirname, 'src'),
       '.storybook': resolve(__dirname, '.storybook'),
@@ -75,9 +74,13 @@ export default defineConfig({
     },
   },
   test: {
+    api: { host: '127.0.0.1', allowWrite: true },
     projects: [
       {
         extends: true,
+        optimizeDeps: {
+          include: ['@storybook/react-vite', 'storybook/theming'],
+        },
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config
           // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
@@ -87,6 +90,7 @@ export default defineConfig({
         ],
         test: {
           name: 'storybook',
+          api: { host: '127.0.0.1', allowWrite: true },
           browser: {
             enabled: true,
             headless: true,
