@@ -2,6 +2,10 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+Storybook viser kun dokumentasjonssider i sidemenyen (via `setFilter` i `.storybook/manager.tsx`), slik at et klikk på en komponent åpner dokumentasjonen direkte. Eksempel-stories er fortsatt tilgjengelige i dokumentasjonen og for tester, men vises ikke som egne oppføringer i sidemenyen. Rekkefølgen på kategoriene konfigureres med `storySorts` i `.storybook/main.ts`.
+Layout- og typografikomponentene har hver sin dokumentasjonsside under de respektive kategoriene, med felles retningslinjer på oversiktssidene.
+Knappen «Open with controls» under hvert eksempel åpner den aktuelle storyen i Canvas-visning, der Controls-panelet er tilgjengelig.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh

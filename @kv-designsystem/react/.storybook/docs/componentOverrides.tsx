@@ -1,3 +1,6 @@
+import { Canvas, DocsContext, useOf } from '@storybook/addon-docs/blocks';
+import { SELECT_STORY } from 'storybook/internal/core-events';
+import { useContext, type ComponentProps } from 'react';
 import { Heading } from 'src/components/typography/heading/Heading';
 import { Paragraph } from 'src/components/typography/paragraph/Paragraph';
 import { List } from 'src/components/list/List';
@@ -34,8 +37,28 @@ const createHeadingOverrides = (): Partial<MdxComponentOverrides> => {
   return overrides;
 };
 
+function CanvasWithControls({ of, additionalActions, ...props }: ComponentProps<typeof Canvas>) {
+  const { story } = useOf(of || 'story', ['story']);
+  const { channel } = useContext(DocsContext);
+
+  return (
+    <Canvas
+      {...props}
+      of={of}
+      additionalActions={[
+        ...(additionalActions ?? []),
+        {
+          title: 'Open with controls',
+          onClick: () => channel.emit(SELECT_STORY, { storyId: story.id, viewMode: 'story' }),
+        },
+      ]}
+    />
+  );
+}
+
 export const componentOverrides: MdxComponentOverrides = {
   ...createHeadingOverrides(),
+  Canvas: CanvasWithControls,
   p: (props) => <Paragraph {...props} className={`sb-unstyled ${componentStyles.paragraph}`} />,
   ol: (props) => <List.Ordered {...props} className={`sb-unstyled ${componentStyles.list}`} />,
   ul: (props) => <List.Unordered {...props} className={`sb-unstyled ${componentStyles.list}`} />,

@@ -6,3 +6,7 @@ addons.setConfig({
   // Adjusts the view of the Storybook UI (sidebar, toolbar, background etc.)
   theme: customTheme,
 });
+
+addons.register('kv-docs-sidebar', (api) => {
+  void api.setFilter('kv-docs-sidebar', (item) => item.type === 'docs');
+});
