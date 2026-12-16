@@ -1,0 +1,21 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as HeadingStories from './Heading.stories';
+
+<Meta of={HeadingStories} />
+
+# Heading
+
+Alle overskrifter skal bruke `Heading`-komponenten. Bruk komponenten når du skal vise sidetitler, seksjonstitler eller undertitler. Headingene er utformet for å skille seg tydelig fra brødtekst, skape visuell hierarki og hjelpe leserne med å forstå strukturen i innholdet.
+
+<Canvas of={HeadingStories.Preview} />
+<Controls of={HeadingStories.Preview} />
+
+## Retningslinjer
+
+- Det skal kun være én `<h1>` tag per side, men det kan være flere h2-h6.
+- Det er viktig at heading-hierarkiet på en side går logisk fra `<h1>` og nedover, både når det kommer til størrelse og rekkefølge.
+- `<h1>` elementet skal beskrive hele sidens innhold, mens hver mellomtittel skal være unik og presist fortelle hva teksten under handler om.
+- Overskrifter og mellomtitler bør være korte og tydelige om innholdet under.
+- Start gjerne overskrifter og mellomtitler med nøkkelord for at det skal være enklere å skumlese og finne det man leter etter.
+
+<Canvas of={HeadingStories.Sizes} />

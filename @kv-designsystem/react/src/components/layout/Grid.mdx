@@ -1,0 +1,64 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as GridStories from './Grid.stories';
+
+<Meta of={GridStories} />
+
+# Grid
+
+**Bruk `Grid` når**
+- du vil stable barn under hverandre i én kolonne (som en VStack)
+- du vil at barn skal fylle like brede kolonner
+- du trenger mer detaljert kontroll over kolonner og rader
+
+**Unngå `Grid` når**
+- du vil ha fleksibel horisontal layout, hvor barnas bredde bestemmes av innholdet – bruk heller [Flex](/docs/komponenter-layout-flex--docs)
+
+<Canvas of={GridStories.Preview} />
+<Controls of={GridStories.Preview} />
+
+## Grid med flere kolonner
+
+Som standard stabler `Grid` alle barna sine under hverandre i én kolonne. Hvis du setter `itemMinWidth`, vil barna i stedet stables horisontalt i så mange kolonner det er plass til i bredden.
+Kolonnene vil aldri bli smalere enn `itemMinWidth`, og overskytende barn brekker til ny rad.
+
+<Canvas of={GridStories.ItemMinWidth} />
+
+## Plassering i kolonnen
+
+Bruk `justify` når du vil plassere barn horisontalt innenfor sin egen kolonne. Når justify er satt til `start`, `center` eller `end`, vil barnas bredde bli styrt av innholdet i stedet for kolonnebredden.
+
+<Canvas of={GridStories.Justify} />
+
+## Maksbredde
+
+`maxWidth` gir Grid en maksbredde og senterer samtidig hele containeren horisontalt. Alle CSS-lengdeverdier (`40rem`, `45ch`, `80%`) er gyldige.
+Luften på sidene vil alltid være minst like stor som i `Header` og `Footer`.
+
+<Canvas of={GridStories.MaxWidth} />
+
+## Endre Grid sin HTML-tag med asChild
+
+`Grid` er i utgangspunktet en `div`. Hvis du trenger et annet element, kan du bruke `asChild`. Da får nærmeste barn Grid sin klasse og innstillinger, uten en ekstra `div` rundt.
+Maksbredde-eksemplet over gjør dette med et `form`-element.
+
+## Spesialtilpasning
+
+Enkelte layouts krever mer tilpasning av kolonner og rader enn det layoutkomponentene våre tilbyr ut av boksen. Hvis du har behov for spesialtilpasning,
+kan du sette ekstra css-egenskaper i `style` eller med egne css-klasser.
+
+### Strekk et element over flere kolonner og rader
+
+Du kan styre antall kolonner og rader et element i et `Grid` skal strekke seg over med `gridColumn` og `gridRow`. Du kan sette det i `style` eller med egne css-klasser.
+
+- `gridColumn: '1 / -1'` strekker elementet over alle kolonnene.
+- `gridColumn: '1 / span 2'` lar elementet starte på gridlinje 1 og strekke seg over to kolonner.
+- `gridColumn: '2 / 5'` lar elementet starte på gridlinje 2 og slutte på gridlinje 5.
+- `gridRow: '3 / span 2'` lar elementet starte på gridlinje 3 og strekke seg over to rader.
+
+<Canvas of={GridStories.ColumnSpans} />
+
+### Tilpassede Grid-kolonner
+
+Bruk `gridTemplateColumns` når du trenger mer kontroll over hvordan kolonnene i et `Grid` fordeles. Sett egenskapen i `style` eller en egen css-klasse. Eksempelet under kombinerer tilpassede kolonner med Grid-nøsting.
+
+<Canvas of={GridStories.ComplexGridLayout} />

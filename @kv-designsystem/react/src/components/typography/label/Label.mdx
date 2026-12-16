@@ -1,0 +1,19 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as LabelStories from './Label.stories';
+
+<Meta of={LabelStories} />
+
+# Label
+
+`Label` fungerer som en tydelig og tilgjengelig tekstlig «etikett» som forteller brukeren hva et tilhørende skjemaelement handler om. `Label` har medium `font-weight`. Hvis du vil ha label-stil på et annet element, for eksempel en `<p>`, kan du bruke `asChild`.
+
+## Retningslinjer
+
+- `Label` skal være tydelig koblet til det tilhørende feltet.
+- Skriv kort og presist hva feltet inneholder  eller hva brukeren skal gjøre.
+- Unngå å endre `font-weight` med mindre det har en meningsfull rolle for brukeren.
+- Suppler med beskrivelse (description) hvis `Label` blir unødvendig lang.
+- Unngå forkortelser og intern terminologi med mindre målgruppa er godt kjent med de.
+
+<Canvas of={LabelStories.Preview} />
+<Controls of={LabelStories.Preview} />

@@ -1,0 +1,22 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ParagraphStories from './Paragraph.stories';
+
+<Meta of={ParagraphStories} />
+
+# Paragraph
+
+Vi bruker `Paragraph` til brødtekst – altså løpende tekst som strekker seg over flere linjer. Dette er den mest brukte teksttypen på et nettsted og benyttes typisk i artikler, komponenter, hjelpetekster og lignende.
+
+<Canvas of={ParagraphStories.Preview} />
+<Controls of={ParagraphStories.Preview} />
+
+## Retningslinjer
+
+- Hold avsnitt fokuserte og godt strukturerte, og del opp lange tekstblokker i mindre deler for å gjøre innholdet lettere å skanne og forstå.
+- Sørg for at linjelengde og luft rundt teksten bidrar til god leseflyt.
+- Brødtekst skal være tydelig, konsis og skrevet i klart språk.
+- Start med det viktigste.
+- Hvert avsnitt bør handle om ett tema eller én idé av gangen.
+- Del opp komplekst innhold i flere avsnitt.
+
+<Canvas of={ParagraphStories.Sizes} />

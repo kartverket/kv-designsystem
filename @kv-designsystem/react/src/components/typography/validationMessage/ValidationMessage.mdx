@@ -1,0 +1,19 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ValidationMessageStories from './ValidationMessage.stories';
+
+<Meta of={ValidationMessageStories} />
+
+# ValidationMessage
+
+Vi bruker `ValidationMessage` til å vise umiddelbare tilbakemeldinger knyttet til validering av brukerinput, for eksempel feilmeldinger eller advarsler i skjema.
+
+<Canvas of={ValidationMessageStories.Preview} />
+<Controls of={ValidationMessageStories.Preview} />
+
+## Retningslinjer
+
+- Bruk riktig farge og ikon til type validering (feil, advarsel, suksess eller informasjon).
+- Skriv korte og tydelige meldinger som hjelper brukeren å forstå statusen til et skjemafelt.
+- `ValidationMessage` skal plasseres nær feltet de gjelder.
+
+<Canvas of={ValidationMessageStories.AllColors} />

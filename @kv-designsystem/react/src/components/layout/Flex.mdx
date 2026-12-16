@@ -1,0 +1,54 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import { Alert } from '../alert/Alert';
+import { List } from '../list/List';
+import * as FlexStories from './Flex.stories';
+
+<Meta of={FlexStories} />
+
+# Flex
+
+**Bruk `Flex` når**
+- barn skal plasseres horisontalt og ta opp plass basert på innholdets bredde
+
+**Unngå `Flex` når**
+- du vil at elementer skal fylle like brede kolonner – bruk heller [Grid](/docs/komponenter-layout-grid--docs)
+
+<Canvas of={FlexStories.Preview} />
+<Controls of={FlexStories.Preview} />
+
+<Alert data-color='info' className='sb-unstyled'>
+  <List.Unordered>
+    <List.Item>`Flex` brukes bare til horisontal layout. Komponenten har derfor ingen prop for `flex-direction`.</List.Item>
+    <List.Item>`justify` styrer barnas horisontale plassering. Den bruker `justify-content` i `Flex` og `justify-items` i `Grid`.</List.Item>
+  </List.Unordered>
+</Alert>
+
+## Elementer ved siden av hverandre
+
+Bruk `Flex` til å lage rader med knapper og tagger.
+
+<Canvas of={FlexStories.ButtonsAndTags} />
+
+## Fordele plassen på en rad
+
+`justify` fordeler barna horisontalt. `alignItems` plasserer dem vertikalt.
+
+<Canvas of={FlexStories.SpaceBetween} />
+
+## Elementer med foretrukket bredde
+
+Bruk `itemMinWidth` for å angi ønsket bredde før elementer begynner å brekke til ny linje. Elementene på siste linje vil vokse til å fylle raden sin.
+`flexWrap='nowrap'` lar barn krympe forbi minimumsbredden i stedet for å brekke.
+
+<Canvas of={FlexStories.ItemMinWidth} />
+
+## Style enkeltelementer
+
+Hvis du vil endre oppførselen til ett eller flere barn, kan du sette barnas css-attributter via `style` eller med egne css-klasser.
+
+Noen eksempler:
+- `flexGrow: 1` lar et element fylle opp all ledig plass.
+- `flexGrow: 0` hindrer et element i å vokse når `itemMinWidth` er satt.
+- `alignSelf` plasserer et element vertikalt i en rad annerledes enn resten.
+
+<Canvas of={FlexStories.StyleSingleItem} />
