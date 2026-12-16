@@ -1,5 +1,5 @@
 import { build, type Plugin, type BuildResult } from 'esbuild';
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
