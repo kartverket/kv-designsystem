@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Grid } from 'src/components/layout/Grid';
+import { colorAndSizeArgTypes } from '../../../../.storybook/utils/colorAndSizeArgTypes';
 import { ValidationMessage } from './ValidationMessage';
 
 const meta = {
   title: 'Komponenter/Typography/ValidationMessage',
   component: ValidationMessage,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
   tags: ['!autodocs'],
 } satisfies Meta<typeof ValidationMessage>;

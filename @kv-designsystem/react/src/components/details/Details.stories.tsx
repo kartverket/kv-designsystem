@@ -1,13 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Card } from '../card/Card';
 import { Heading } from '../typography/heading/Heading';
 import { Details } from './Details';
-import { subcomponents } from './docs/subcomponents';
+import { DetailsSummary, DetailsContent } from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/Details',
   component: Details,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Details.Summary': DetailsSummary,
+    'Details.Content': DetailsContent,
+  },
 } satisfies Meta<typeof Details>;
 
 export default meta;

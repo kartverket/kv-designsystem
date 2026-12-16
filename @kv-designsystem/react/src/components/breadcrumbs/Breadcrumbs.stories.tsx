@@ -1,11 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Breadcrumbs } from './Breadcrumbs';
-import { subcomponents } from './docs/subcomponents';
+import { BreadcrumbsList, BreadcrumbsItem, BreadcrumbsLink } from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/Breadcrumbs',
   component: Breadcrumbs,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Breadcrumbs.List': BreadcrumbsList,
+    'Breadcrumbs.Item': BreadcrumbsItem,
+    'Breadcrumbs.Link': BreadcrumbsLink,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Breadcrumbs>;
 

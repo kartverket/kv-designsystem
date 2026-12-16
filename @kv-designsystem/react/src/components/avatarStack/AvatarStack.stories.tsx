@@ -28,6 +28,13 @@ const meta = {
   title: 'Komponenter/AvatarStack',
   component: AvatarStack,
   parameters: { layout: 'centered' },
+  argTypes: {
+    'data-size': { table: { disable: true } },
+    'data-color': { table: { disable: true } },
+    gap: { table: { disable: true } },
+    avatarSize: { table: { disable: true } },
+    overlap: { table: { disable: true } },
+  },
 } satisfies Meta<AvatarStackStoryArgs>;
 
 export default meta;

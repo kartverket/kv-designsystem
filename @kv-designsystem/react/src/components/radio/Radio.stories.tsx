@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Fieldset } from '../fieldset/Fieldset';
 import { Flex } from '../layout/Flex';
 import { Radio } from './Radio';
@@ -6,6 +7,7 @@ import { Radio } from './Radio';
 const meta = {
   title: 'Komponenter/Radio',
   component: Radio,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Radio>;
 

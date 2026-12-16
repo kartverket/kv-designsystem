@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Button } from '../button/Button';
 import { Card } from '../card/Card';
 import { Heading } from '../typography/heading/Heading';
@@ -13,6 +14,7 @@ const meta = {
   title: 'Komponenter/Layout/Flex',
   tags: ['!autodocs'],
   argTypes: {
+    ...colorAndSizeArgTypes,
     // asChild needs exactly one child, so toggling it in the Preview would crash the story
     asChild: { control: false },
   },
@@ -33,11 +35,11 @@ const propertyServices = [
 export const Preview: Story = {
   args: {
     alignContent: 'start',
+    'data-color': 'neutral',
   },
   render: (args) => (
     <Flex
       {...args}
-      data-color="neutral"
       style={{
         minHeight: '16rem',
         outline: '1px dashed var(--ds-color-neutral-border-default)',

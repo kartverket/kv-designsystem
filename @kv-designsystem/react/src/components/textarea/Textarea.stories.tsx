@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Label } from '../typography/label/Label';
 import { Field } from '../field/Field';
 import { Textarea } from './Textarea';
@@ -6,6 +7,7 @@ import { Textarea } from './Textarea';
 const meta = {
   title: 'Komponenter/Textarea',
   component: Textarea,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Textarea>;
 

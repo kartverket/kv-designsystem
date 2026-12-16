@@ -1,6 +1,7 @@
 // oxlint-disable import-js/order
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BriefcaseIcon, ChevronUpIcon } from '@navikt/aksel-icons';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Dropdown } from '../dropdown/Dropdown';
 import { Button } from '../button/Button';
 import { Badge } from '../badge/Badge';
@@ -21,9 +22,13 @@ const meta = {
   component: Avatar,
   parameters: { layout: 'centered' },
   argTypes: {
+    'data-color': colorAndSizeArgTypes['data-color'],
     // Text in children shows initials. A text field instead of the default JSON editor for
     // ReactNode, since it replaces the deprecated props initials and data-initials.
     children: { control: 'text' },
+    variant: { table: { disable: true } },
+    initials: { table: { disable: true } },
+    'data-initials': { table: { disable: true } },
   },
   decorators: [
     (Story) => (

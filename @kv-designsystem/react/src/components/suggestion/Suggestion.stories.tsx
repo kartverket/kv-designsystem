@@ -4,7 +4,15 @@ import { Field } from '../field/Field';
 import { Label } from '../typography/label/Label';
 import { Spinner } from '../spinner/Spinner';
 import { screenReaderTextArgType } from '../../../.storybook/utils/screenReaderTextArgType';
-import { subcomponents } from './docs/subcomponents';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
+import {
+  SuggestionInput,
+  SuggestionClear,
+  SuggestionToggle,
+  SuggestionList,
+  SuggestionOption,
+  SuggestionEmpty,
+} from './docs/subcomponents';
 import { Suggestion } from './Suggestion';
 
 // Not props, but data attributes Suggestion reads its screen reader texts from. Added so
@@ -19,9 +27,17 @@ type SuggestionStoryArgs = ComponentProps<typeof Suggestion> & {
 const meta = {
   title: 'Komponenter/Suggestion',
   component: Suggestion,
-  subcomponents,
+  subcomponents: {
+    'Suggestion.Input': SuggestionInput,
+    'Suggestion.Clear': SuggestionClear,
+    'Suggestion.Toggle': SuggestionToggle,
+    'Suggestion.List': SuggestionList,
+    'Suggestion.Option': SuggestionOption,
+    'Suggestion.Empty': SuggestionEmpty,
+  },
   parameters: { layout: 'centered' },
   argTypes: {
+    ...colorAndSizeArgTypes,
     'data-sr-clear': screenReaderTextArgType({
       description:
         'Screen reader label of the clear button. Replaces `aria-label` on `Suggestion.Clear`.',

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, useEffect, type ComponentProps } from 'react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Divider } from '../divider/Divider';
 import { Spinner } from '../spinner/Spinner';
 import { Field } from '../field/Field';
@@ -7,7 +8,7 @@ import { Label } from '../typography/label/Label';
 import { screenReaderTextArgType } from '../../../.storybook/utils/screenReaderTextArgType';
 import { Grid } from '../layout/Grid';
 import { Flex } from '../layout/Flex';
-import { subcomponents } from './docs/subcomponents';
+import { SearchInput, SearchClear, SearchButton } from './docs/subcomponents';
 import { Search } from './Search';
 
 // Not a prop, but a data attribute Search reads its screen reader text from. Added so Controls
@@ -17,9 +18,14 @@ type SearchStoryArgs = ComponentProps<typeof Search> & { 'data-sr-clear'?: strin
 const meta = {
   title: 'Komponenter/Search',
   component: Search,
-  subcomponents,
+  subcomponents: {
+    'Search.Input': SearchInput,
+    'Search.Clear': SearchClear,
+    'Search.Button': SearchButton,
+  },
   parameters: { layout: 'centered' },
   argTypes: {
+    ...colorAndSizeArgTypes,
     'data-sr-clear': screenReaderTextArgType({
       description:
         'Screen reader label of the clear button. Replaces `aria-label` on `Search.Clear`.',

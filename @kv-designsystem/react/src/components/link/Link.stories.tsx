@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Chat2Icon, FilePdfFillIcon } from '@navikt/aksel-icons';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Link } from './Link';
 
 const meta = {
   title: 'Komponenter/Link',
   component: Link,
+  argTypes: { 'data-size': colorAndSizeArgTypes['data-size'] },
   parameters: { layout: 'centered' },
   args: {
     children: undefined,

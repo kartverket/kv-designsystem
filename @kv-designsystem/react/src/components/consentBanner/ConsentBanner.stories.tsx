@@ -11,6 +11,10 @@ import { ConsentBanner } from './ConsentBanner';
 const meta = {
   title: 'Komponenter/ConsentBanner',
   component: ConsentBanner,
+  argTypes: {
+    'data-size': { table: { disable: true } },
+    'data-color': { table: { disable: true } },
+  },
 } satisfies Meta<typeof ConsentBanner>;
 
 export default meta;

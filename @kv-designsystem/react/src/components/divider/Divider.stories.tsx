@@ -8,6 +8,10 @@ import { Divider } from './Divider';
 const meta = {
   title: 'Komponenter/Divider',
   component: Divider,
+  argTypes: {
+    'data-size': { table: { disable: true } },
+    'data-color': { table: { disable: true } },
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Divider>;
 

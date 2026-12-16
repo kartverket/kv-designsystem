@@ -1,13 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Textfield } from '../textfield/Textfield';
 import { Grid } from '../layout/Grid';
 import { ErrorSummary } from './ErrorSummary';
-import { subcomponents } from './docs/subcomponents';
+import {
+  ErrorSummaryHeading,
+  ErrorSummaryList,
+  ErrorSummaryItem,
+  ErrorSummaryLink,
+} from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/ErrorSummary',
   component: ErrorSummary,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'ErrorSummary.Heading': ErrorSummaryHeading,
+    'ErrorSummary.List': ErrorSummaryList,
+    'ErrorSummary.Item': ErrorSummaryItem,
+    'ErrorSummary.Link': ErrorSummaryLink,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof ErrorSummary>;
 

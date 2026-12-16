@@ -1,15 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Label } from '../typography/label/Label';
 import { Input } from '../input/Input';
 import { ValidationMessage } from '../typography/validationMessage/ValidationMessage';
 import { Textarea } from '../textarea/Textarea';
-import { subcomponents } from './docs/subcomponents';
+import { FieldCounter, FieldDescription, FieldAffixes, FieldAffix } from './docs/subcomponents';
 import { Field } from './Field';
 
 const meta = {
   title: 'Komponenter/Field',
   component: Field,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Field.Description': FieldDescription,
+    'Field.Counter': FieldCounter,
+    'Field.Affixes': FieldAffixes,
+    'Field.Affix': FieldAffix,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Field>;
 

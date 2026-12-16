@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Tag } from '../tag/Tag';
 import { Textfield } from './Textfield';
 
 const meta = {
   title: 'Komponenter/Textfield',
   component: Textfield,
+  argTypes: colorAndSizeArgTypes,
   args: {
     label: '',
   },

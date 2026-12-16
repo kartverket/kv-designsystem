@@ -1,16 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Field } from '../field/Field';
 import { Label } from '../typography/label/Label';
 import { Select } from './Select';
-import { subcomponents } from './docs/subcomponents';
+import { SelectOption, SelectOptgroup } from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/Select',
   component: Select,
-  subcomponents,
+  subcomponents: {
+    'Select.Option': SelectOption,
+    'Select.Optgroup': SelectOptgroup,
+  },
   parameters: { layout: 'centered' },
   argTypes: {
-    // A standard HTML attribute, so docgen hides it (see propFilter in main.ts). Added so
+    ...colorAndSizeArgTypes,
+    readOnly: { table: { disable: true } },
     // Controls shows the replacement for the deprecated prop `readOnly`.
     'aria-readonly': {
       description: 'Makes the select read-only. Replaces `readOnly`.',

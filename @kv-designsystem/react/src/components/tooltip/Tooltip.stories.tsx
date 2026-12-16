@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FilesIcon, FloppydiskIcon, PrinterSmallIcon, TrashIcon } from '@navikt/aksel-icons';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Button } from '../button/Button';
 import { Flex } from '../layout/Flex';
 import { Tooltip } from './Tooltip';
@@ -7,6 +8,7 @@ import { Tooltip } from './Tooltip';
 const meta = {
   title: 'Komponenter/Tooltip',
   component: Tooltip,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
   args: {
     // Children is required in Tooltip props, so we must set something

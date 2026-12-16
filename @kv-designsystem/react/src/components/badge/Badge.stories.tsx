@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EnvelopeClosedFillIcon } from '@navikt/aksel-icons';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Tabs } from '../tabs/Tabs';
 import { Grid } from '../layout/Grid';
 import { Flex } from '../layout/Flex';
 import { Badge } from './Badge';
-import { subcomponents } from './docs/subcomponents';
+import { BadgePosition } from './docs/subcomponents';
 
 const meta: Meta<typeof Badge> = {
   title: 'Komponenter/Badge',
   component: Badge,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: { 'Badge.Position': BadgePosition },
   parameters: { layout: 'centered' },
 };
 

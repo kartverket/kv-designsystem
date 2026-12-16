@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ValidationMessage } from '@digdir/designsystemet-react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Field } from '../field/Field';
 import { Label } from '../typography/label/Label';
 import { Input } from './Input';
@@ -7,6 +8,7 @@ import { Input } from './Input';
 const meta = {
   title: 'Komponenter/Input',
   component: Input,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Input>;
 

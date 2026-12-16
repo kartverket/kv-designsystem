@@ -8,6 +8,7 @@ import {
   PlusCircleIcon,
 } from '@navikt/aksel-icons';
 import { useState } from 'react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Tooltip } from '../tooltip/Tooltip';
 import { Flex } from '../layout/Flex';
 import { Button } from './Button';
@@ -16,6 +17,10 @@ const meta = {
   title: 'Komponenter/Button',
   component: Button,
   tags: ['alpha', 'digdir'],
+  argTypes: {
+    ...colorAndSizeArgTypes,
+    loading: { control: 'boolean', table: { type: { summary: 'boolean | ReactNode' } } },
+  },
   decorators: [
     (Story) => (
       <Flex justify="center" alignItems="center">

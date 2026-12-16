@@ -12,11 +12,21 @@ import { List } from '../list/List';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Search } from '../search/Search';
 import { Switch } from '../switch/Switch';
+import {
+  HeaderNav,
+  HeaderNavItem,
+  HeaderActionsList,
+  HeaderSearchButton,
+  HeaderSearchPopover,
+  HeaderMenuButton,
+  HeaderMenu,
+} from './docs/subcomponents';
 import { Header } from './';
 
 const meta = {
   title: 'Komponenter/Header',
   component: Header,
+  argTypes: { 'data-color': { table: { disable: true } } },
   parameters: {
     docs: {
       story: {
@@ -26,13 +36,13 @@ const meta = {
     },
   },
   subcomponents: {
-    'Header.Nav': Header.Nav,
-    'Header.NavItem': Header.NavItem,
-    'Header.ActionsList': Header.ActionsList,
-    'Header.SearchButton': Header.SearchButton,
-    'Header.SearchPopover': Header.SearchPopover,
-    'Header.MenuButton': Header.MenuButton,
-    'Header.Menu': Header.Menu,
+    'Header.Nav': HeaderNav,
+    'Header.NavItem': HeaderNavItem,
+    'Header.ActionsList': HeaderActionsList,
+    'Header.SearchButton': HeaderSearchButton,
+    'Header.SearchPopover': HeaderSearchPopover,
+    'Header.MenuButton': HeaderMenuButton,
+    'Header.Menu': HeaderMenu,
   },
 } satisfies Meta<typeof Header>;
 

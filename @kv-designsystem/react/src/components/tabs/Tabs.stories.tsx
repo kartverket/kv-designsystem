@@ -1,13 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Buildings2Icon, FilesIcon, CogIcon, BellIcon } from '@navikt/aksel-icons';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Tooltip } from '../tooltip/Tooltip';
 import { Tabs } from './Tabs';
-import { subcomponents } from './docs/subcomponents';
+import { TabsList, TabsTab, TabsPanel } from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/Tabs',
   component: Tabs,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Tabs.List': TabsList,
+    'Tabs.Tab': TabsTab,
+    'Tabs.Panel': TabsPanel,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Tabs>;
 

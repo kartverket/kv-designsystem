@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { SkipLink } from './SkipLink';
 
 const meta = {
   title: 'Komponenter/SkipLink',
   component: SkipLink,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof SkipLink>;
 

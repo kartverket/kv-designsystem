@@ -1,16 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Search } from '../search/Search';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Grid } from '../layout/Grid';
 import { Flex } from '../layout/Flex';
-import { subcomponents } from './docs/subcomponents';
+import { ChipButton, ChipCheckbox, ChipRemovable } from './docs/subcomponents';
 import { Chip } from './Chip';
 
 const meta = {
   title: 'Komponenter/Chip',
   component: Chip.Radio,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Chip.Button': ChipButton,
+    'Chip.Checkbox': ChipCheckbox,
+    'Chip.Removable': ChipRemovable,
+  },
   parameters: { layout: 'centered' },
   decorators: [
     (Story) => (

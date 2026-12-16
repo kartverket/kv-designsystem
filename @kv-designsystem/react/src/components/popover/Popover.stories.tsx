@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TrashIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Flex } from '../layout/Flex';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Button } from '../button/Button';
@@ -9,6 +10,7 @@ import { Popover } from './Popover';
 const meta = {
   title: 'Komponenter/Popover',
   component: Popover,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Popover>;
 

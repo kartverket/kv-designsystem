@@ -1,36 +1,38 @@
 import type { ComponentProps, FunctionComponent, ReactNode } from 'react';
-import { Suggestion } from '../Suggestion';
+import type { Suggestion } from '../Suggestion';
 
 // Docgen only shows `children` when it has a description. These components only exist to
 // add one. Omit removes React's own `children`, which has none and would hide ours.
 
-const SuggestionList: FunctionComponent<
-  Omit<ComponentProps<typeof Suggestion.List>, 'children'> & {
+export const SuggestionInput: FunctionComponent<
+  Omit<ComponentProps<typeof Suggestion.Input>, 'data-size' | 'data-color'>
+> = () => null;
+
+export const SuggestionClear: FunctionComponent<
+  Omit<ComponentProps<typeof Suggestion.Clear>, 'data-size' | 'data-color'>
+> = () => null;
+
+export const SuggestionToggle: FunctionComponent<
+  Omit<ComponentProps<typeof Suggestion.Toggle>, 'data-size' | 'data-color'>
+> = () => null;
+
+export const SuggestionList: FunctionComponent<
+  Omit<ComponentProps<typeof Suggestion.List>, 'children' | 'data-size' | 'data-color'> & {
     /** Should be one or more Suggestion.Option elements, and optionally a Suggestion.Empty */
     children?: ReactNode;
   }
 > = () => null;
 
-const SuggestionOption: FunctionComponent<
-  Omit<ComponentProps<typeof Suggestion.Option>, 'children'> & {
+export const SuggestionOption: FunctionComponent<
+  Omit<ComponentProps<typeof Suggestion.Option>, 'children' | 'data-size' | 'data-color'> & {
     /** Text for this option */
     children?: ReactNode;
   }
 > = () => null;
 
-const SuggestionEmpty: FunctionComponent<
-  Omit<ComponentProps<typeof Suggestion.Empty>, 'children'> & {
+export const SuggestionEmpty: FunctionComponent<
+  Omit<ComponentProps<typeof Suggestion.Empty>, 'children' | 'data-size' | 'data-color'> & {
     /** Text shown when no options match */
     children?: ReactNode;
   }
 > = () => null;
-
-// Shows the props of Suggestion's subcomponents in tabs in Controls. See tsconfig.docgen.json.
-export const subcomponents = {
-  'Suggestion.Input': Suggestion.Input,
-  'Suggestion.Clear': Suggestion.Clear,
-  'Suggestion.Toggle': Suggestion.Toggle,
-  'Suggestion.List': SuggestionList,
-  'Suggestion.Option': SuggestionOption,
-  'Suggestion.Empty': SuggestionEmpty,
-};

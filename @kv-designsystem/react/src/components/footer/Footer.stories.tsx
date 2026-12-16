@@ -1,14 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Heading } from '../typography/heading/Heading';
 import { Link } from '../link/Link';
+import { FooterList, FooterItem } from './docs/subcomponents';
 import { Footer } from './';
 
 const meta = {
   title: 'Komponenter/Footer',
   component: Footer,
+  argTypes: { 'data-color': { table: { disable: true } } },
   subcomponents: {
-    'Footer.List': Footer.List,
-    'Footer.Item': Footer.Item,
+    'Footer.List': FooterList,
+    'Footer.Item': FooterItem,
   },
 } satisfies Meta<typeof Footer>;
 

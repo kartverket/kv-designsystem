@@ -1,14 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Radio } from '../radio/Radio';
 import { Checkbox } from '../checkbox/Checkbox';
 import { Heading } from '../typography/heading/Heading';
-import { subcomponents } from './docs/subcomponents';
+import { FieldsetLegend, FieldsetDescription } from './docs/subcomponents';
 import { Fieldset } from './Fieldset';
 
 const meta = {
   title: 'Komponenter/Fieldset',
   component: Fieldset,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Fieldset.Legend': FieldsetLegend,
+    'Fieldset.Description': FieldsetDescription,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Fieldset>;
 

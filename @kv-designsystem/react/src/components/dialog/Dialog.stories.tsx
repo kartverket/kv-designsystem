@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Heading } from '../typography/heading/Heading';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Button } from '../button/Button';
@@ -12,14 +13,15 @@ import { Fieldset } from '../fieldset/Fieldset';
 import { Flex } from '../layout/Flex';
 import { Grid } from '../layout/Grid';
 import type { DialogProps } from './Dialog';
-import { subcomponents } from './docs/subcomponents';
+import { DialogBlock } from './docs/subcomponents';
 import { Dialog } from './Dialog';
 import styles from './Dialog.stories.module.css';
 
 const meta = {
   title: 'Komponenter/Dialog',
   component: Dialog,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: { 'Dialog.Block': DialogBlock },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Dialog>;
 

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Heading } from '../typography/heading/Heading';
 import { Link } from '../link/Link';
 import { Alert } from './Alert';
@@ -6,6 +7,7 @@ import { Alert } from './Alert';
 const meta = {
   title: 'Komponenter/Alert',
   component: Alert,
+  argTypes: colorAndSizeArgTypes,
 } satisfies Meta<typeof Alert>;
 
 export default meta;

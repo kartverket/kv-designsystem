@@ -10,6 +10,10 @@ import { Skeleton } from './Skeleton';
 const meta = {
   title: 'Komponenter/Skeleton',
   component: Skeleton,
+  argTypes: {
+    'data-size': { table: { disable: true } },
+    'data-color': { table: { disable: true } },
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Skeleton>;
 

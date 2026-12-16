@@ -1,17 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { useState } from 'react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import {
   type UsePaginationProps,
   usePagination,
 } from '../../utilities/hooks/usePagination/usePagination';
 import { Pagination } from './Pagination';
-import { subcomponents } from './docs/subcomponents';
+import { PaginationList, PaginationItem, PaginationButton } from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/Pagination',
   component: Pagination,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Pagination.List': PaginationList,
+    'Pagination.Item': PaginationItem,
+    'Pagination.Button': PaginationButton,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Pagination>;
 

@@ -7,6 +7,7 @@ const meta = {
   parameters: { layout: 'centered' },
   tags: ['!autodocs'],
   argTypes: {
+    'data-color': { table: { disable: true } },
     'data-size': {
       options: ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'],
       control: { type: 'select' },

@@ -1,15 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LinkIcon, ChevronDownIcon, ChevronUpIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Divider } from '../divider/Divider';
 import { Button } from '../button/Button';
-import { subcomponents } from './docs/subcomponents';
+import { DropdownHeading, DropdownList, DropdownItem, DropdownButton } from './docs/subcomponents';
 import { Dropdown } from './Dropdown';
 
 const meta = {
   title: 'Komponenter/Dropdown',
   component: Dropdown,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Dropdown.Heading': DropdownHeading,
+    'Dropdown.List': DropdownList,
+    'Dropdown.Item': DropdownItem,
+    'Dropdown.Button': DropdownButton,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Dropdown>;
 

@@ -1,13 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Heading } from '../typography/heading/Heading';
 import { Link } from '../link/Link';
 import { List } from './List';
-import { subcomponents } from './docs/subcomponents';
+import { ListOrdered, ListItem } from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/List',
   component: List.Unordered,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'List.Ordered': ListOrdered,
+    'List.Item': ListItem,
+  },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof List.Unordered>;
 

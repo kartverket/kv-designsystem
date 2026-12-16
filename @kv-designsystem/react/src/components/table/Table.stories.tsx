@@ -1,18 +1,34 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { PencilIcon } from '@navikt/aksel-icons';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Tag } from '../tag/Tag';
 import { Pagination } from '../pagination/Pagination';
 import { usePagination } from '../../utilities/hooks/usePagination/usePagination';
 import { Button } from '../button/Button';
 import type { TableHeaderCellProps } from './Table';
 import { Table } from './Table';
-import { subcomponents } from './docs/subcomponents';
+import {
+  TableHead,
+  TableBody,
+  TableFoot,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/Table',
   component: Table,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: {
+    'Table.Head': TableHead,
+    'Table.Body': TableBody,
+    'Table.Foot': TableFoot,
+    'Table.Row': TableRow,
+    'Table.HeaderCell': TableHeaderCell,
+    'Table.Cell': TableCell,
+  },
 } satisfies Meta<typeof Table>;
 
 export default meta;

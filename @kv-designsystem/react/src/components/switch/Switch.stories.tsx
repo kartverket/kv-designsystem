@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Fieldset } from '../fieldset/Fieldset';
 import { Heading } from '../typography/heading/Heading';
 import { Switch } from './Switch';
@@ -6,6 +7,7 @@ import { Switch } from './Switch';
 const meta = {
   title: 'Komponenter/Switch',
   component: Switch,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Switch>;
 

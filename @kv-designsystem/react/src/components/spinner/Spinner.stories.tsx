@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Flex } from '../layout/Flex';
 import { Spinner } from './Spinner';
@@ -7,6 +8,12 @@ import { Spinner } from './Spinner';
 const meta: Meta<typeof Spinner> = {
   title: 'Komponenter/Spinner',
   component: Spinner,
+  argTypes: {
+    'data-color': {
+      ...colorAndSizeArgTypes['data-color'],
+      description: 'Changes the color of the spinner.',
+    },
+  },
   decorators: [
     (Story) => (
       <Flex justify="center" alignItems="center">

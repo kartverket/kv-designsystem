@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Field } from '../field/Field';
 import { Label } from '../typography/label/Label';
 import { Button } from '../button/Button';
@@ -7,6 +8,7 @@ import { FileUpload } from './FileUpload';
 const meta = {
   title: 'Komponenter/FileUpload',
   component: FileUpload,
+  argTypes: colorAndSizeArgTypes,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof FileUpload>;
 

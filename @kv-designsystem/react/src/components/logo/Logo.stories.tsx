@@ -4,6 +4,10 @@ import { Logo } from './Logo';
 const meta = {
   title: 'Komponenter/Logo',
   component: Logo,
+  argTypes: {
+    'data-size': { table: { disable: true } },
+    'data-color': { table: { disable: true } },
+  },
   parameters: {
     layout: 'centered',
   },

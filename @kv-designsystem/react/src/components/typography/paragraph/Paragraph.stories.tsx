@@ -6,6 +6,9 @@ const meta = {
   component: Paragraph,
   parameters: { layout: 'centered' },
   tags: ['!autodocs'],
+  argTypes: {
+    'data-color': { table: { disable: true } },
+  },
 } satisfies Meta<typeof Paragraph>;
 
 export default meta;

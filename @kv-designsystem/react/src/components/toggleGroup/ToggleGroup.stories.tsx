@@ -7,14 +7,16 @@ import {
   AlignCenterIcon,
   AlignRightIcon,
 } from '@navikt/aksel-icons';
+import { colorAndSizeArgTypes } from '../../../.storybook/utils/colorAndSizeArgTypes';
 import { Tooltip } from '../tooltip/Tooltip';
 import { ToggleGroup } from './ToggleGroup';
-import { subcomponents } from './docs/subcomponents';
+import { ToggleGroupItem } from './docs/subcomponents';
 
 const meta = {
   title: 'Komponenter/ToggleGroup',
   component: ToggleGroup,
-  subcomponents,
+  argTypes: colorAndSizeArgTypes,
+  subcomponents: { 'ToggleGroup.Item': ToggleGroupItem },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof ToggleGroup>;
 
