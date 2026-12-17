@@ -83,14 +83,23 @@ The dependency folders exist only after `pnpm install` in the repository root. A
 | Add, rename or remove a public export                                               | None; exports are read from `entryPoints` on the next request                                      |
 | Re-export components from another package                                           | Add its folder to `dependencyRoots` in `sources.json`; no rebuild                                  |
 | Move source folders or add a different package to index                             | Update `sources.json`; no rebuild                                                                  |
-| Use dynamic or unfamiliar Storybook metadata                                        | Check `get_status` diagnostics; raw source stays searchable and document titles fall back to paths |
+| Use dynamic or unfamiliar Storybook metadata, or invalid MDX                        | Check `get_status` diagnostics; raw source stays searchable and document titles fall back to paths |
 | Change MCP TypeScript or dependencies                                               | Run `npm run build`, then `npm test`; keep generated artifacts with the source                     |
 
 Repository paths live in **one runtime configuration file**, `sources.json`. It defines documentation/component/token folders, the text-source allowlist, the public entry points, optional dependency folders and the Storybook URL. Paths must be repository-relative and contained within the checkout. It deliberately is not embedded in the bundle.
 
 There is no fixed component inventory, theme name list or expected component count. Missing optional files, invalid token JSON, duplicate titles and unsupported metadata are reported in diagnostics rather than taking unrelated documentation offline. Duplicate document IDs receive a path-derived suffix; use the IDs returned by discovery tools.
 
-The indexer reads static TypeScript/JavaScript syntax without running it. It handles ordinary object metadata, aliases, static spreads, function stories, named exports, string/regex story filters, MDX namespace imports and literal Meta titles. Fenced code examples and complete HTML comments outside quoted JSX attributes are masked when finding Meta tags. Quoted JSX values and comments inside JSX expressions are excluded from tag searches but preserved when parsing a found tag; a tag is only accepted if its name delimiter existed in the original text. It is intentionally not a full Storybook interpreter: computed metadata and new Storybook APIs may need parser support. Storybook links are inferred from the story IDs and `storybookBaseUrl`; they are not checked against the deployed website.
+The indexer reads static TypeScript/JavaScript syntax without running it. It handles ordinary object metadata, aliases, static spreads, function stories, named exports, string/regex story filters, MDX namespace imports and literal Meta titles. MDX is parsed with `remark-mdx`, so code examples, inline code, JSX strings and comments cannot be mistaken for metadata. No document code is compiled or evaluated. Markdown (`.md`) documents use their paths as titles. It is intentionally not a full Storybook interpreter: computed metadata and new Storybook APIs may need parser support. Storybook links are inferred from the story IDs and `storybookBaseUrl`; they are not checked against the deployed website.
+
+### Skrive MDX-dokumentasjon
+
+- Skriv gyldig MDX som Storybook kan kompilere. Bruk `{/* kommentar */}` for kommentarer, **ikke** `<!-- kommentar -->`. Lukk JSX-tagger og uttrykk riktig.
+- Importer `Meta` fra `@storybook/addon-docs/blocks`, og ha en tom linje mellom importene og resten av dokumentet. Bruk en statisk tittel (`<Meta title="Guider/Eksempel" />`), eller importer stories med `import * as Stories from './Example.stories'` og bruk `<Meta of={Stories} />`. Beregnede titler blir ikke evaluert av MCP-en.
+- Legg kode som bare skal vises som eksempel i inngjerdede kodeblokker eller inline-kode. Ikke forvent at en `Meta`-tagg i et kodeeksempel blir dokumentmetadata.
+- Ved ugyldig MDX rapporterer MCP-en parsefeilen i `get_status`. Dokumentet og råkilden er fortsatt søkbare, men tittel og ID utledes fra filstien, og koblingen via `Meta of` faller bort. Rett parsefeilen fremfor å stole på denne reserveløsningen.
+
+Kjør Storybook eller repoets vanlige `pnpm build` for å sjekke dokumentasjonen. Etter endringer i MCP-indekseringen: kjør `npm run build && npm run check` i `tools/mcp` (krever `npm install` der først).
 
 ## Freshness and speed
 

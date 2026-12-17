@@ -1,6 +1,9 @@
 import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import ts from '@typescript/typescript6';
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkMdx from 'remark-mdx';
 import { under } from './config.js';
 import {
   message,
@@ -22,6 +25,7 @@ const displayName = (value: string): string =>
     .replace(/[_-]+/g, ' ');
 const storyPattern = /\.stories\.[cm]?[jt]sx?$/;
 const docPattern = /\.mdx?$/;
+const mdxParser = unified().use(remarkParse).use(remarkMdx);
 interface StoryGroup {
   title: string;
   id: string;
@@ -386,113 +390,20 @@ function parseStories(
   return group;
 }
 
-// Keep source positions and line breaks intact when hiding ignored text.
-const mask = (text: string): string => text.replace(/[^\r\n]/g, ' ');
-
-interface Span {
-  start: number;
-  end: number;
-}
-
-// Raw JSX attributes do not escape quotes; strings inside expressions do.
-function skipQuotedString(content: string, start: number, escaped: boolean): number {
-  const quote = content[start];
-  let index = start + 1;
-  while (index < content.length) {
-    if (escaped && content[index] === '\\') index += 2;
-    else if (content[index] === quote) return index + 1;
-    else index += 1;
-  }
-  return index;
-}
-
-// Find comments and quoted JSX values separately so both can be hidden when searching tags.
-function findMdxSpans(content: string): {
-  comments: Span[];
-  quotedValues: Span[];
-  expressionComments: Span[];
-} {
-  const comments: Span[] = [];
-  const quotedValues: Span[] = [];
-  const expressionComments: Span[] = [];
-  let index = 0;
-  let inJsxTag = false;
-  let expressionDepth = 0;
-  while (index < content.length) {
-    const char = content[index];
-    if (inJsxTag && expressionDepth > 0 && content.startsWith('/*', index)) {
-      const close = content.indexOf('*/', index + 2);
-      const end = close < 0 ? content.length : close + 2;
-      expressionComments.push({ start: index, end });
-      index = end;
-      continue;
-    }
-    if (inJsxTag && expressionDepth > 0 && content.startsWith('//', index)) {
-      const newline = content.indexOf('\n', index + 2);
-      const end = newline < 0 ? content.length : newline;
-      expressionComments.push({ start: index, end });
-      index = end;
-      continue;
-    }
-    if (inJsxTag && (char === '"' || char === "'" || char === '`')) {
-      const end = skipQuotedString(content, index, expressionDepth > 0);
-      quotedValues.push({ start: index, end });
-      index = end;
-      continue;
-    }
-    if (content.startsWith('<!--', index)) {
-      const commentEnd = content.indexOf('-->', index + 4);
-      if (commentEnd < 0) break;
-      const end = commentEnd + 3;
-      comments.push({ start: index, end });
-      index = end;
-      continue;
-    }
-    if (inJsxTag) {
-      if (char === '{') expressionDepth += 1;
-      else if (char === '}' && expressionDepth > 0) expressionDepth -= 1;
-      else if (char === '>' && expressionDepth === 0) inJsxTag = false;
-    } else if (char === '<' && /[A-Za-z]/.test(content[index + 1] ?? '')) {
-      inJsxTag = true;
-    }
-    index += 1;
-  }
-  return { comments, quotedValues, expressionComments };
-}
-
-// Hide selected spans without joining the text on either side of them.
-function maskSpans(content: string, spans: readonly Span[]): string {
-  const maskedParts: string[] = [];
-  let lastEnd = 0;
-  for (const { start, end } of spans) {
-    maskedParts.push(content.slice(lastEnd, start), mask(content.slice(start, end)));
-    lastEnd = end;
-  }
-  maskedParts.push(content.slice(lastEnd));
-  return maskedParts.join('');
-}
-
-// Keep JSX attribute values intact for parsing while masking actual HTML comments.
-export function maskHtmlComments(content: string): string {
-  return maskSpans(content, findMdxSpans(content).comments);
-}
-
-// Ignore Meta tags whose name boundary was created by comment masking.
-function findMetaTag(
-  searchable: string,
-  masked: string,
-  source: string,
-  name: string,
-): string | undefined {
-  const pattern = new RegExp(`<${name}\\b`, 'g');
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(searchable)) !== null) {
-    const nameBoundary = match.index + match[0].length;
-    if (source[nameBoundary] !== masked[nameBoundary]) continue;
-    const end = searchable.indexOf('/>', nameBoundary);
-    return end < 0 ? undefined : masked.slice(match.index, end + 2);
-  }
-  return undefined;
+function staticMetaExpression(value: string): ts.Expression | undefined {
+  const ast = ts.createSourceFile(
+    'meta.tsx',
+    `(${value});`,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const statement = ast.statements[0];
+  return statement &&
+    ts.isExpressionStatement(statement) &&
+    ts.isParenthesizedExpression(statement.expression)
+    ? statement.expression.expression
+    : undefined;
 }
 
 function parseDocument(
@@ -502,62 +413,62 @@ function parseDocument(
   stories: Map<string, StoryGroup>,
   warn: (text: string) => void,
 ): Entry {
-  // Mask examples so a Meta tag shown in a fenced code block isn't treated as metadata.
-  const text = maskHtmlComments(
-    content.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, mask),
-  );
-  const { quotedValues, expressionComments } = findMdxSpans(text);
-  const searchable = maskSpans(maskSpans(text, quotedValues), expressionComments);
-  const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const tree = path.endsWith('.mdx') ? mdxParser.parse(content) : undefined;
   const associated = new Map<string, string>();
   const metaNames = new Set(['Meta']);
-  for (const statement of ast.statements)
-    if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
-      const bindings = statement.importClause?.namedBindings;
-      const specifier = statement.moduleSpecifier.text;
-      if (bindings && ts.isNamespaceImport(bindings) && specifier.startsWith('.')) {
-        const stem = posix.normalize(posix.join(posix.dirname(path), specifier));
-        const resolved = [
-          stem,
-          ...['tsx', 'ts', 'jsx', 'js', 'mts', 'mjs'].map((ext) => `${stem}.${ext}`),
-        ].find((candidate) => stories.has(candidate));
-        if (resolved) associated.set(bindings.name.text, resolved);
-      }
-      if (bindings && ts.isNamedImports(bindings) && specifier.includes('storybook')) {
-        for (const item of bindings.elements)
-          if ((item.propertyName?.text ?? item.name.text) === 'Meta') metaNames.add(item.name.text);
-      }
-    }
-  let title: string | undefined;
-  let story: StoryGroup | undefined;
-  let metaPath: string | undefined;
-  let sawMeta = false;
-  for (const name of metaNames) {
-    const tag = findMetaTag(searchable, text, content, name);
-    if (!tag) continue;
-    sawMeta = true;
-    const tagAst = ts.createSourceFile(
-      'meta.tsx',
-      `const value = (${tag});`,
+  for (const node of tree?.children ?? []) {
+    if (node.type !== 'mdxjsEsm') continue;
+    const ast = ts.createSourceFile(
+      path,
+      node.value,
       ts.ScriptTarget.Latest,
       true,
       ts.ScriptKind.TSX,
     );
-    const find = (node: ts.Node): void => {
-      if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name)) {
-        const init = node.initializer;
-        const expr = init && ts.isJsxExpression(init) ? init.expression : init;
-        if (node.name.text === 'title' && expr && ts.isStringLiteralLike(expr)) title = expr.text;
-        if (node.name.text === 'of' && expr && ts.isIdentifier(expr)) {
-          metaPath = associated.get(expr.text);
-          story = stories.get(metaPath ?? '');
+    for (const statement of ast.statements)
+      if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
+        const bindings = statement.importClause?.namedBindings;
+        const specifier = statement.moduleSpecifier.text;
+        if (bindings && ts.isNamespaceImport(bindings) && specifier.startsWith('.')) {
+          const stem = posix.normalize(posix.join(posix.dirname(path), specifier));
+          const resolved = [
+            stem,
+            ...['tsx', 'ts', 'jsx', 'js', 'mts', 'mjs'].map((ext) => `${stem}.${ext}`),
+          ].find((candidate) => stories.has(candidate));
+          if (resolved) associated.set(bindings.name.text, resolved);
+        }
+        if (bindings && ts.isNamedImports(bindings) && specifier.includes('storybook')) {
+          for (const item of bindings.elements)
+            if ((item.propertyName?.text ?? item.name.text) === 'Meta')
+              metaNames.add(item.name.text);
         }
       }
-      ts.forEachChild(node, find);
-    };
-    find(tagAst);
   }
-  if (sawMeta && !title && !story)
+  let title: string | undefined;
+  let story: StoryGroup | undefined;
+  let metaPath: string | undefined;
+  const meta = tree?.children.find(
+    (node) => node.type === 'mdxJsxFlowElement' && node.name && metaNames.has(node.name),
+  );
+  if (meta?.type === 'mdxJsxFlowElement') {
+    for (const attribute of meta.attributes) {
+      if (attribute.type !== 'mdxJsxAttribute') continue;
+      const value = attribute.value;
+      const expression =
+        typeof value === 'object' && value?.type === 'mdxJsxAttributeValueExpression'
+          ? staticMetaExpression(value.value)
+          : undefined;
+      if (attribute.name === 'title') {
+        if (typeof value === 'string') title = value;
+        else if (expression && ts.isStringLiteralLike(expression)) title = expression.text;
+      }
+      if (attribute.name === 'of' && expression && ts.isIdentifier(expression)) {
+        metaPath = associated.get(expression.text);
+        story = stories.get(metaPath ?? '');
+      }
+    }
+  }
+  if (meta && !title && !story)
     warn('Unresolved MDX metadata: title inferred from path; full source remains available.');
   const resolvedTitle = title ?? story?.title ?? autoTitle(path, config.documentationRoot);
   return {
@@ -606,7 +517,10 @@ export function indexEntries(
         ),
       );
     } catch (error) {
-      diagnostics.push({ path, message: `Could not resolve document metadata: ${message(error)}` });
+      diagnostics.push({
+        path,
+        message: `Could not parse document metadata: ${message(error)}. Title and ID inferred from path; source remains searchable.`,
+      });
       entries.push({
         id: `${slug(autoTitle(path, config.documentationRoot))}--docs`,
         title: autoTitle(path, config.documentationRoot),
