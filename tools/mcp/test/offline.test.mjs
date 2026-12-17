@@ -231361,11 +231361,26 @@ function skipQuotedString(content, start, escaped) {
 function findMdxSpans(content) {
   const comments = [];
   const quotedValues = [];
+  const expressionComments = [];
   let index = 0;
   let inJsxTag = false;
   let expressionDepth = 0;
   while (index < content.length) {
     const char = content[index];
+    if (inJsxTag && expressionDepth > 0 && content.startsWith("/*", index)) {
+      const close = content.indexOf("*/", index + 2);
+      const end = close < 0 ? content.length : close + 2;
+      expressionComments.push({ start: index, end });
+      index = end;
+      continue;
+    }
+    if (inJsxTag && expressionDepth > 0 && content.startsWith("//", index)) {
+      const newline = content.indexOf("\n", index + 2);
+      const end = newline < 0 ? content.length : newline;
+      expressionComments.push({ start: index, end });
+      index = end;
+      continue;
+    }
     if (inJsxTag && (char === '"' || char === "'" || char === "`")) {
       const end = skipQuotedString(content, index, expressionDepth > 0);
       quotedValues.push({ start: index, end });
@@ -231389,7 +231404,7 @@ function findMdxSpans(content) {
     }
     index += 1;
   }
-  return { comments, quotedValues };
+  return { comments, quotedValues, expressionComments };
 }
 function maskSpans(content, spans) {
   const maskedParts = [];
@@ -231624,6 +231639,16 @@ test("index tolerates metadata changes, malformed tokens, collisions and relocat
       `<Example code={'<!-- <Meta title="Hidden example" /> -->'} />
 <Meta title="Correct example" />`
     );
+    await put(
+      root,
+      "docs/ExpressionComment.mdx",
+      "<Example value={/* don't skip <Meta title='Hidden expression' /> */ 1} />\n<Meta title='Correct expression' />"
+    );
+    await put(
+      root,
+      "docs/LineComment.mdx",
+      '<Example value={// <Meta title="Hidden line" />\n1} />\n<Meta title="Correct line" />'
+    );
     let catalog = await loadCatalog(root);
     assert2.notEqual(catalog.snapshot, initial.snapshot);
     assert2.ok(catalog.component("Button").content.includes("Button documentation"));
@@ -231642,11 +231667,15 @@ test("index tolerates metadata changes, malformed tokens, collisions and relocat
     assert2.ok(catalog.document("correct-unclosed-title--docs"));
     assert2.ok(catalog.document("correct-path--docs"));
     assert2.ok(catalog.document("correct-example--docs"));
+    assert2.ok(catalog.document("correct-expression--docs"));
+    assert2.ok(catalog.document("correct-line--docs"));
     assert2.equal(catalog.list({ query: "Wrong title" }).total, 0);
     assert2.equal(catalog.list({ query: "Wrong delimiter title" }).total, 0);
     assert2.equal(catalog.list({ query: "Wrong unclosed title" }).total, 0);
     assert2.equal(catalog.list({ query: "Hidden path" }).total, 0);
     assert2.equal(catalog.list({ query: "Hidden example" }).total, 0);
+    assert2.equal(catalog.list({ query: "Hidden expression" }).total, 0);
+    assert2.equal(catalog.list({ query: "Hidden line" }).total, 0);
     const count = catalog.status().diagnostics.length;
     assert2.equal((await loadCatalog(root)).status().diagnostics.length, count);
     await cp(join(root, "docs"), join(root, "moved"), { recursive: true });

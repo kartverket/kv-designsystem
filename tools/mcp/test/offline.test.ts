@@ -246,6 +246,16 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
       'docs/QuotedExample.mdx',
       `<Example code={'<!-- <Meta title="Hidden example" /> -->'} />\n<Meta title="Correct example" />`,
     );
+    await put(
+      root,
+      'docs/ExpressionComment.mdx',
+      "<Example value={/* don't skip <Meta title='Hidden expression' /> */ 1} />\n<Meta title='Correct expression' />",
+    );
+    await put(
+      root,
+      'docs/LineComment.mdx',
+      '<Example value={// <Meta title="Hidden line" />\n1} />\n<Meta title="Correct line" />',
+    );
     let catalog = await loadCatalog(root);
     assert.notEqual(catalog.snapshot, initial.snapshot);
     assert.ok(catalog.component('Button').content.includes('Button documentation'));
@@ -264,11 +274,15 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
     assert.ok(catalog.document('correct-unclosed-title--docs'));
     assert.ok(catalog.document('correct-path--docs'));
     assert.ok(catalog.document('correct-example--docs'));
+    assert.ok(catalog.document('correct-expression--docs'));
+    assert.ok(catalog.document('correct-line--docs'));
     assert.equal(catalog.list({ query: 'Wrong title' }).total, 0);
     assert.equal(catalog.list({ query: 'Wrong delimiter title' }).total, 0);
     assert.equal(catalog.list({ query: 'Wrong unclosed title' }).total, 0);
     assert.equal(catalog.list({ query: 'Hidden path' }).total, 0);
     assert.equal(catalog.list({ query: 'Hidden example' }).total, 0);
+    assert.equal(catalog.list({ query: 'Hidden expression' }).total, 0);
+    assert.equal(catalog.list({ query: 'Hidden line' }).total, 0);
     // Diagnostics are not duplicated when the cached snapshot is reused.
     const count = catalog.status().diagnostics.length;
     assert.equal((await loadCatalog(root)).status().diagnostics.length, count);

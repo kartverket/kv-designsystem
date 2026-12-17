@@ -407,14 +407,33 @@ function skipQuotedString(content: string, start: number, escaped: boolean): num
 }
 
 // Find comments and quoted JSX values separately so both can be hidden when searching tags.
-function findMdxSpans(content: string): { comments: Span[]; quotedValues: Span[] } {
+function findMdxSpans(content: string): {
+  comments: Span[];
+  quotedValues: Span[];
+  expressionComments: Span[];
+} {
   const comments: Span[] = [];
   const quotedValues: Span[] = [];
+  const expressionComments: Span[] = [];
   let index = 0;
   let inJsxTag = false;
   let expressionDepth = 0;
   while (index < content.length) {
     const char = content[index];
+    if (inJsxTag && expressionDepth > 0 && content.startsWith('/*', index)) {
+      const close = content.indexOf('*/', index + 2);
+      const end = close < 0 ? content.length : close + 2;
+      expressionComments.push({ start: index, end });
+      index = end;
+      continue;
+    }
+    if (inJsxTag && expressionDepth > 0 && content.startsWith('//', index)) {
+      const newline = content.indexOf('\n', index + 2);
+      const end = newline < 0 ? content.length : newline;
+      expressionComments.push({ start: index, end });
+      index = end;
+      continue;
+    }
     if (inJsxTag && (char === '"' || char === "'" || char === '`')) {
       const end = skipQuotedString(content, index, expressionDepth > 0);
       quotedValues.push({ start: index, end });
@@ -438,7 +457,7 @@ function findMdxSpans(content: string): { comments: Span[]; quotedValues: Span[]
     }
     index += 1;
   }
-  return { comments, quotedValues };
+  return { comments, quotedValues, expressionComments };
 }
 
 // Hide selected spans without joining the text on either side of them.
@@ -487,7 +506,8 @@ function parseDocument(
   const text = maskHtmlComments(
     content.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, mask),
   );
-  const searchable = maskSpans(text, findMdxSpans(text).quotedValues);
+  const { quotedValues, expressionComments } = findMdxSpans(text);
+  const searchable = maskSpans(maskSpans(text, quotedValues), expressionComments);
   const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const associated = new Map<string, string>();
   const metaNames = new Set(['Meta']);
