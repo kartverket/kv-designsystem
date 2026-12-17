@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Checkbox } from './Checkbox';
 import { Fieldset } from '../fieldset/Fieldset';
+import { Checkbox } from './Checkbox';
 
 const meta = {
+  title: 'Komponenter/Checkbox',
   component: Checkbox,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Checkbox>;
@@ -33,5 +34,3 @@ export const OneOption: Story = {
     </Fieldset>
   ),
 };
-
-// TODO: create Do-Don't-story functionality

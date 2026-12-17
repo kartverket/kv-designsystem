@@ -10,7 +10,7 @@ Dokumentasjon, eksempler og komponentoversikt finner du i Storybook på [design.
 
 ## TL;DR aka bare la meg starte
 
-Krever at du har [Node.js 24](https://nodejs.org/)
+Krever at du har [Node.js 26](https://nodejs.org/)
 
 ```sh
 git clone https://github.com/kartverket/kv-designsystem-test.git
@@ -38,7 +38,7 @@ Dette repoet erstatter Kartverkets gamle designsystem, [Kvib](https://github.com
 | [`@kv-designsystem/theme`](https://www.npmjs.com/package/@kv-designsystem/theme) | [`@kv-designsystem/theme`](./@kv-designsystem/theme) | Designtokens som CSS per tema, pluss TypeScript-typer               |
 
 > [!NOTE]
-> Pakkene er publisert på npm under `alpha`-taggen. `latest` kan ligge en versjon bak, så installer med `@alpha` for å få nyeste versjon.
+> Pakkene er fortsatt i alfa (`1.0.0-alpha.N`). Både `latest`- og `alpha`-taggen peker på nyeste versjon, så `npm install @kv-designsystem/react` og `@alpha` gir deg det samme.
 
 ## Bruk
 
@@ -51,7 +51,7 @@ Dette er et pnpm-workspace som styres med [Nx](https://nx.dev/). Alle kommandoer
 ### Forutsetninger
 
 - **Git**
-- **Node.js** `>=24.6.0 <25`
+- **Node.js** `>=26.15.0 < 27`
 - **pnpm** via [Corepack](https://nodejs.org/api/corepack.html). Kjør kommandoen under én gang, så bruker `pnpm` automatisk versjonen repoet er låst til.
 
   ```sh
@@ -72,8 +72,12 @@ Dette er et pnpm-workspace som styres med [Nx](https://nx.dev/). Alle kommandoer
 > [!NOTE]
 > `pnpm build` sjekker formatering og kjører deretter typesjekk, linting (inkludert sirkulære avhengigheter og MDX-kontroller) og bygg for alle prosjekter som er endret siden `main`. Det er det samme som CI kjører, så vi anbefaler den før du pusher.
 
-> [!WARNING]
-> Ikke bruk `pnpm nx format`, `pnpm nx format:check` eller `pnpm nx format:write`. Dette er Nx sine innebygde kommandoer, og de bruker fortsatt Prettier, ikke oxfmt. De vil derfor formatere filene annerledes enn det CI forventer. Bruk `pnpm format` og `pnpm format:check` i stedet.
+### MDX-dokumentasjon
+
+Dokumentasjon i `.mdx` må ha gyldig MDX-syntaks. Bruk `{/* ... */}` i stedet for HTML-kommentarer (`<!-- ... -->`), ha en tom linje etter importene, og lukk JSX-tagger og uttrykk. Legg eksempelkode i kodeblokker eller inline-kode. Importer `Meta` fra Storybook, og bruk en statisk `title` eller `of` med et importert stories-namespace. MCP-verktøyet evaluerer ikke dynamiske titler; ved parsefeil er kilden fortsatt søkbar, men tittel og ID utledes fra filstien. Se [skrivekrav og feilsøking for MDX](./tools/mcp/README.md#skrive-mdx-dokumentasjon).
+
+> [!NOTE]
+> Nx sine innebygde kommandoer `pnpm nx format:check` og `pnpm nx format:write` bruker også oxfmt med `.oxfmtrc.json`, så de gir samme resultat. CI bruker `pnpm format:check`, så vi anbefaler `pnpm format` og `pnpm format:check`.
 
 Prosjektene er `@kv-designsystem/react`, `@kv-designsystem/css`, `@kv-designsystem/theme` og `design-tokens`. Nx bygger avhengigheter i riktig rekkefølge og cacher resultatet, så `pnpm nx <target> <prosjekt>` fungerer for alle targets. `pnpm nx show project <prosjekt> --web` viser hvilke targets et prosjekt har, og `pnpm nx reset` tømmer cachen hvis noe virker utdatert.
 
@@ -122,7 +126,23 @@ Se [`test-apps/README.md`](./test-apps/README.md) for flere kommandoer.
 
 ## Designtokens
 
-Kilden til designtokens ligger i [`design-tokens`](./design-tokens) som DTCG-JSON, og bygges med Designsystemet-CLI-et til CSS, et Tailwind-preset og TypeScript-typer. Det finnes to temaer: `green` og `blue`.
+Designtokens ligger i [`design-tokens`](./design-tokens) og bygges med [Designsystemet-CLI-et](https://www.npmjs.com/package/@digdir/designsystemet). Det finnes to temaer: `green` og `blue`.
+
+Temaene (farger, border-radius og overstyringer) defineres i [`design-tokens/designsystemet.config.json`](./design-tokens/designsystemet.config.json). Feltet `output` i samme fil styrer hva CLI-et lager:
+
+| Output          | Mappe                | Innhold                                                 |
+| --------------- | -------------------- | ------------------------------------------------------- |
+| `design-tokens` | `design-tokens/src`  | DTCG-JSON generert fra temaene (sjekket inn)            |
+| `css`           | `design-tokens/dist` | CSS per tema og et Tailwind-preset (`"tailwind": "v3"`) |
+| `types`         | `design-tokens/dist` | TypeScript-typer for temafargene                        |
+
+```sh
+pnpm nx build design-tokens   # kjører `designsystemet` i design-tokens
+```
+
+Alle tre mappene tømmes og genereres på nytt ved hvert bygg (`cleanDir`), så gjør endringer i `designsystemet.config.json`, ikke direkte i `src`. Etter en endring i tokens eller en oppgradering av `@digdir/designsystemet` må du bygge på nytt og sjekke inn det som endrer seg i `design-tokens/src` og `@kv-designsystem/theme/dist`. CI feiler hvis et bygg endrer sporede filer.
+
+Når en ny versjon av CLI-et endrer konfigurasjonsformatet, stopper bygget og ber om en migrering. Kjør da `pnpm exec designsystemet` i `design-tokens` lokalt, godta migreringen og sjekk inn den oppdaterte konfigurasjonen.
 
 ```
 design-tokens (kilde, privat)
@@ -131,8 +151,27 @@ design-tokens (kilde, privat)
               └─▶ @kv-designsystem/react (komponenter + stilsett)
 ```
 
+## Publisering
+
+De tre pakkene får samme versjonsnummer, og versjonen bestemmes av commit-meldingene siden forrige release. Selve publiseringen skjer i GitHub Actions.
+
+1. Kjør workflowen [Release PR](../../actions/workflows/release-pr.yml) (Actions → Release PR → Run workflow). Den øker versjonen i alle `package.json`-filene og åpner en PR med tittelen `chore(release): <versjon>`. Forhåndsvisning av endringsloggen ligger i PR-beskrivelsen.
+2. Se over, godkjenn og merge PR-en.
+3. Når build er grønn på `main`, publiserer [Release publish](../../actions/workflows/release-publish.yml) pakkene til npm i riktig rekkefølge (theme, css, react), flytter `latest`- og `alpha`-taggene til den nye versjonen og lager en [GitHub-release](../../releases). GitHub lager samtidig taggen `v<versjon>` på commiten.
+
+Mens vi er i alfa øker hver release bare tallet etter `alpha`, også ved breaking changes. Versjonen går aldri til en stabil versjon av seg selv. Ønsker du styre versjonen selv, fyller du inn feltet `specifier` når du kjører Release PR, for eksempel `1.1.0-alpha.0`. For å gå ut av alfa skriver du inn den nøyaktige versjonen, for eksempel `1.0.0`. `major`, `minor` og `patch` blir avvist så lenge vi er i alfa.
+
+> [!TIP]
+> Feiler Release publish, kan du kjøre den på nytt. Pakker som allerede er publisert, hoppes over, og ingenting publiseres hvis GitHub-releasen allerede finnes. En versjon som er eldre enn `latest` eller `alpha` på npm, blir aldri publisert, så en eldre release kan ikke flytte taggene tilbake. Ble Release publish ikke kjørt fordi build feilet på `main`, kjører du Build på nytt for release-commiten i stedet.
+
 ## Bidra
 
 - Skriv commit-meldinger etter [Conventional Commits](https://www.conventionalcommits.org/), siden de styrer versjoneringen.
 - Fyll ut sjekklisten i PR-malen.
 - Kjør `pnpm build` før du åpner en PR. Det er det samme som CI kjører.
+
+## Thanks
+
+<a href="https://www.chromatic.com/"><img src="https://user-images.githubusercontent.com/321738/84662277-e3db4f80-af1b-11ea-88f5-91d67a5e59f6.png" width="153" height="30" alt="Chromatic" /></a>
+
+Thanks to [Chromatic](https://www.chromatic.com/) for providing the visual testing platform that helps us review UI changes and catch visual regressions.

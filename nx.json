@@ -4,16 +4,22 @@
   "release": {
     "projects": ["@kv-designsystem/react", "@kv-designsystem/theme", "@kv-designsystem/css"],
     "projectsRelationship": "fixed",
+    "releaseTag": {
+      "pattern": "v{version}",
+      "strictPreid": false
+    },
+    "version": {
+      "conventionalCommits": true,
+      "fallbackCurrentVersionResolver": "disk"
+    },
     "changelog": {
       "workspaceChangelog": {
+        "file": false,
         "createRelease": "github",
         "renderOptions": {
           "authors": false
         }
       }
-    },
-    "version": {
-      "conventionalCommits": true
     }
   },
   "targetDefaults": {
@@ -93,7 +99,8 @@
       "{workspaceRoot}/.github/workflows/build.yml",
       "{workspaceRoot}/.github/actions/setup/action.yml",
       "{workspaceRoot}/pnpm-lock.yaml",
-      "{workspaceRoot}/pnpm-workspace.yaml"
+      "{workspaceRoot}/pnpm-workspace.yaml",
+      "{workspaceRoot}/tsconfig.base.json"
     ],
     "default": ["{projectRoot}/**/*", "sharedGlobals"]
   },

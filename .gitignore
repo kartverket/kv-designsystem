@@ -16,6 +16,7 @@ dist-ssr
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/mcp.json
 .idea
 .DS_Store
 *.suo
@@ -38,3 +39,5 @@ storybook-static
 vite.config.*.timestamp*
 
 .npmrc
+
+.nx/migrate-runs

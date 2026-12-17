@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Textfield } from '../textfield/Textfield';
+import { Grid } from '../layout/Grid';
 import { ErrorSummary } from './ErrorSummary';
 import { subcomponents } from './docs/subcomponents';
-import { Textfield } from '../textfield/Textfield';
 
 const meta = {
+  title: 'Komponenter/ErrorSummary',
   component: ErrorSummary,
   subcomponents,
   parameters: { layout: 'centered' },
@@ -39,7 +41,7 @@ export const WithForm: Story = {
       if (id) document.getElementById(id)?.focus();
     };
     return (
-      <div style={{ display: 'grid', gap: 'var(--ds-size-4)' }}>
+      <Grid>
         <Textfield label="Fornavn" id="fornavn" error="Fornavn må være minst 2 tegn" />
         <Textfield
           label="Telefonnummer"
@@ -64,7 +66,7 @@ export const WithForm: Story = {
             </ErrorSummary.Item>
           </ErrorSummary.List>
         </ErrorSummary>
-      </div>
+      </Grid>
     );
   },
 };

@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SkipLink } from './SkipLink';
 import { Paragraph } from '../typography/paragraph/Paragraph';
+import { SkipLink } from './SkipLink';
 
 const meta = {
+  title: 'Komponenter/SkipLink',
   component: SkipLink,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof SkipLink>;

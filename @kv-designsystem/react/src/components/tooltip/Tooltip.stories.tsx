@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Tooltip } from './Tooltip';
-import { Button } from '../button/Button';
 import { FilesIcon, FloppydiskIcon, PrinterSmallIcon, TrashIcon } from '@navikt/aksel-icons';
+import { Button } from '../button/Button';
+import { Flex } from '../layout/Flex';
+import { Tooltip } from './Tooltip';
 
 const meta = {
+  title: 'Komponenter/Tooltip',
   component: Tooltip,
   parameters: { layout: 'centered' },
   args: {
@@ -40,7 +42,7 @@ export const Placement: Story = {
     content: '',
   },
   render: (_args) => (
-    <div style={{ display: 'flex', gap: 'var(--ds-size-2)' }}>
+    <Flex gap={2} flexWrap="nowrap">
       <Tooltip placement="left" content="Slett">
         <Button icon variant="secondary">
           <TrashIcon aria-hidden />
@@ -61,6 +63,6 @@ export const Placement: Story = {
           <FilesIcon aria-hidden />
         </Button>
       </Tooltip>
-    </div>
+    </Flex>
   ),
 };

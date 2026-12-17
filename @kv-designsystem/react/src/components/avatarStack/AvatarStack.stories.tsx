@@ -1,16 +1,19 @@
+// oxlint-disable import-js/order
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AvatarStack, type AvatarStackProps } from './AvatarStack';
-import { Avatar } from '../avatar/Avatar';
 import { BriefcaseIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
+import { Tooltip } from '@digdir/designsystemet-react';
+import { Avatar } from '../avatar/Avatar';
 import { Checkbox } from '../checkbox/Checkbox';
 import { Field } from '../field/Field';
 import { Label } from '../typography/label/Label';
-import { Tooltip } from '@digdir/designsystemet-react';
 import {
   cssVariableArgType,
   moveCssVariablesToStyle,
 } from '../../../.storybook/utils/cssVariableArgTypes';
+import { Flex } from '../layout/Flex';
+import { Grid } from '../layout/Grid';
+import { AvatarStack, type AvatarStackProps } from './AvatarStack';
 
 // Not props, but CSS variables. Added so Controls shows the replacements for the deprecated
 // props `gap`, `avatarSize` and `overlap`.
@@ -22,6 +25,7 @@ type AvatarStackStoryArgs = AvatarStackProps & {
 };
 
 const meta = {
+  title: 'Komponenter/AvatarStack',
   component: AvatarStack,
   parameters: { layout: 'centered' },
 } satisfies Meta<AvatarStackStoryArgs>;
@@ -64,7 +68,7 @@ export const Preview: Story = {
       <AvatarStack {...args}>
         <li>
           <Avatar aria-label="Snille Simen">
-            <img src={profileImage1} aria-hidden />
+            <img src={profileImage1} alt="" />
           </Avatar>
         </li>
         <li>
@@ -100,11 +104,9 @@ export const Playground: Story = {
     };
 
     return (
-      <div
+      <Grid
+        gap={8}
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--ds-size-8)',
           minHeight: '395px',
           width: 'min(100%, 500px)',
           justifySelf: 'center',
@@ -117,19 +119,13 @@ export const Playground: Story = {
             gap: 'var(--ds-size-4)',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              gap: 'var(--ds-size-3)',
-              alignItems: 'center',
-            }}
-          >
+          <Flex gap={3} alignItems="center">
             <Checkbox
               label="Expandable"
               checked={expandable}
               onChange={() => setExpandable(!expandable)}
             />
-          </div>
+          </Flex>
           <Field>
             <Label>Size {`${size}px`}</Label>
             <input
@@ -192,12 +188,12 @@ export const Playground: Story = {
         >
           <li>
             <Avatar aria-label="Snille Simen">
-              <img src={profileImage1} aria-hidden />
+              <img src={profileImage1} alt="" />
             </Avatar>
           </li>
           <li>
             <Avatar aria-label="Rånete Randi">
-              <img src={profileImage2} aria-hidden />
+              <img src={profileImage2} alt="" />
             </Avatar>
           </li>
           <li>
@@ -205,17 +201,17 @@ export const Playground: Story = {
           </li>
           <li>
             <Avatar aria-label="Tøffe Tommy">
-              <img src={profileImage3} aria-hidden />
+              <img src={profileImage3} alt="" />
             </Avatar>
           </li>
           <li>
             <Avatar aria-label="Artige Astrid">
-              <img src={profileImage4} aria-hidden />
+              <img src={profileImage4} alt="" />
             </Avatar>
           </li>
           <li>+10</li>
         </AvatarStack>
-      </div>
+      </Grid>
     );
   },
 };
@@ -231,22 +227,22 @@ export const DataSize: Story = {
     >
       <li>
         <Avatar aria-label="Snille Simen">
-          <img src={profileImage1} aria-hidden />
+          <img src={profileImage1} alt="" />
         </Avatar>
       </li>
       <li>
         <Avatar aria-label="Rånete Randi">
-          <img src={profileImage2} aria-hidden />
+          <img src={profileImage2} alt="" />
         </Avatar>
       </li>
       <li>
         <Avatar aria-label="Tøffe Tommy">
-          <img src={profileImage3} aria-hidden />
+          <img src={profileImage3} alt="" />
         </Avatar>
       </li>
       <li>
         <Avatar aria-label="Artige Astrid">
-          <img src={profileImage4} aria-hidden />
+          <img src={profileImage4} alt="" />
         </Avatar>
       </li>
     </AvatarStack>
@@ -263,20 +259,13 @@ export const Gap: Story = {
 
 export const Expandable: Story = {
   render: (_args) => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        gap: 'var(--ds-size-4)',
-        flexWrap: 'wrap',
-      }}
-    >
+    <Flex>
       <fieldset>
         <legend>expandable</legend>
         <AvatarStack expandable>
           <li>
             <Avatar aria-label="Snille Simen">
-              <img src={profileImage1} aria-hidden />
+              <img src={profileImage1} alt="" />
             </Avatar>
           </li>
           <li>
@@ -300,7 +289,7 @@ export const Expandable: Story = {
         <AvatarStack expandable="fixed">
           <li>
             <Avatar aria-label="Snille Simen">
-              <img src={profileImage1} aria-hidden />
+              <img src={profileImage1} alt="" />
             </Avatar>
           </li>
           <li>
@@ -319,7 +308,7 @@ export const Expandable: Story = {
           </li>
         </AvatarStack>
       </fieldset>
-    </div>
+    </Flex>
   ),
 };
 
@@ -332,7 +321,7 @@ export const Square: Story = {
     <AvatarStack {...args}>
       <li>
         <Avatar aria-label="Snille Simen">
-          <img src={profileImage1} aria-hidden />
+          <img src={profileImage1} alt="" />
         </Avatar>
       </li>
       <li>
@@ -359,7 +348,7 @@ export const AdditionalAvatars: Story = {
       <AvatarStack>
         <li>
           <Avatar aria-label="Snille Simen">
-            <img src={profileImage1} aria-hidden />
+            <img src={profileImage1} alt="" />
           </Avatar>
         </li>
         <li>
@@ -383,7 +372,7 @@ export const AdditionalAvatars: Story = {
       <AvatarStack>
         <li>
           <Avatar aria-label="Snille Simen">
-            <img src={profileImage1} aria-hidden />
+            <img src={profileImage1} alt="" />
           </Avatar>
         </li>
         <li>
@@ -405,7 +394,7 @@ export const AdditionalAvatars: Story = {
 
 export const WithTooltipAndLink: Story = {
   render: (_args) => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ds-size-4)' }}>
+    <Flex>
       <fieldset>
         <legend>Link + Tooltip</legend>
         <AvatarStack aria-label="bidragsytere">
@@ -413,7 +402,7 @@ export const WithTooltipAndLink: Story = {
             <Tooltip content="Snille Simen">
               <Avatar aria-label="Snille Simen" asChild>
                 <a href="#">
-                  <img src={profileImage1} aria-hidden />
+                  <img src={profileImage1} alt="" />
                 </a>
               </Avatar>
             </Tooltip>
@@ -422,7 +411,7 @@ export const WithTooltipAndLink: Story = {
             <Tooltip content="Rånete Randi">
               <Avatar aria-label="Rånete Randi" asChild>
                 <a href="#">
-                  <img src={profileImage2} aria-hidden />
+                  <img src={profileImage2} alt="" />
                 </a>
               </Avatar>
             </Tooltip>
@@ -431,7 +420,7 @@ export const WithTooltipAndLink: Story = {
             <Tooltip content="Tøffe Tommy">
               <Avatar aria-label="Tøffe Tommy" asChild>
                 <a href="">
-                  <img src={profileImage3} aria-hidden />
+                  <img src={profileImage3} alt="" />
                 </a>
               </Avatar>
             </Tooltip>
@@ -452,7 +441,7 @@ export const WithTooltipAndLink: Story = {
             <Tooltip content="Snille Simen">
               <Avatar aria-label="Snille Simen" asChild>
                 <a href="#">
-                  <img src={profileImage1} aria-hidden />
+                  <img src={profileImage1} alt="" />
                 </a>
               </Avatar>
             </Tooltip>
@@ -461,7 +450,7 @@ export const WithTooltipAndLink: Story = {
             <Tooltip content="Rånete Randi">
               <Avatar aria-label="Rånete Randi" asChild>
                 <a href="#">
-                  <img src={profileImage2} aria-hidden />
+                  <img src={profileImage2} alt="" />
                 </a>
               </Avatar>
             </Tooltip>
@@ -470,7 +459,7 @@ export const WithTooltipAndLink: Story = {
             <Tooltip content="Tøffe Tommy">
               <Avatar aria-label="Tøffe Tommy" asChild>
                 <a href="">
-                  <img src={profileImage3} aria-hidden />
+                  <img src={profileImage3} alt="" />
                 </a>
               </Avatar>
             </Tooltip>
@@ -484,6 +473,6 @@ export const WithTooltipAndLink: Story = {
           </li>
         </AvatarStack>
       </fieldset>
-    </div>
+    </Flex>
   ),
 };

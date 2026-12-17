@@ -1,20 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Dialog } from './Dialog';
-import { subcomponents } from './docs/subcomponents';
+import { useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { Heading } from '../typography/heading/Heading';
 import { Paragraph } from '../typography/paragraph/Paragraph';
 import { Button } from '../button/Button';
 import { Label } from '../typography/label/Label';
 import { Textarea } from '../textarea/Textarea';
-import { useState } from 'react';
 import { Radio } from '../radio/Radio';
-import type { DialogProps } from './Dialog';
 import { Checkbox } from '../checkbox/Checkbox';
 import { Fieldset } from '../fieldset/Fieldset';
-import type { ChangeEvent } from 'react';
+import { Flex } from '../layout/Flex';
+import { Grid } from '../layout/Grid';
+import type { DialogProps } from './Dialog';
+import { subcomponents } from './docs/subcomponents';
+import { Dialog } from './Dialog';
 import styles from './Dialog.stories.module.css';
 
 const meta = {
+  title: 'Komponenter/Dialog',
   component: Dialog,
   subcomponents,
   parameters: { layout: 'centered' },
@@ -25,9 +28,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Preview: Story = {
   render: (args) => (
-    <Dialog.TriggerContext>
-      <Dialog.Trigger>Åpne modal Dialog</Dialog.Trigger>
-      <Dialog {...args}>
+    <>
+      <Button command="show-modal" commandfor="dialog-preview">
+        Åpne modal Dialog
+      </Button>
+      <Dialog id="dialog-preview" {...args}>
         <Dialog.Block>
           <Heading>Lagre før du går videre</Heading>
         </Dialog.Block>
@@ -37,23 +42,22 @@ export const Preview: Story = {
           </Paragraph>
         </Dialog.Block>
         <Dialog.Block>
-          <div
-            style={{
-              display: 'flex',
-              gap: 'var(--ds-size-4)',
-              marginTop: 'var(--ds-size-4)',
-            }}
-          >
-            <Button variant="primary" data-command="close">
+          <Flex flexWrap="nowrap">
+            <Button variant="primary" command="close" commandfor="dialog-preview">
               Lagre
             </Button>
-            <Button variant="secondary" data-color="danger" data-command="close">
+            <Button
+              variant="secondary"
+              data-color="danger"
+              command="close"
+              commandfor="dialog-preview"
+            >
               Avbryt
             </Button>
-          </div>
+          </Flex>
         </Dialog.Block>
       </Dialog>
-    </Dialog.TriggerContext>
+    </>
   ),
 };
 
@@ -67,38 +71,39 @@ export const DialogNonModal: Story = {
     },
   },
   render: (_args) => (
-    <div
+    <Flex
+      justify="center"
+      alignItems="center"
+      flexWrap="nowrap"
       style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
         position: 'relative',
       }}
     >
-      <Dialog.TriggerContext>
-        <Dialog.Trigger>Åpne ikke-modal Dialog</Dialog.Trigger>
-        <Dialog
-          modal={false}
+      <Button command="--show-non-modal" commandfor="dialog-non-modal">
+        Åpne ikke-modal Dialog
+      </Button>
+      <Dialog
+        id="dialog-non-modal"
+        modal={false}
+        style={{
+          zIndex: '10',
+          top: 'calc(100vh - 290px)',
+          left: 'calc(100vw - 385px)',
+          margin: 0,
+          maxWidth: '350px',
+        }}
+      >
+        <Heading style={{ marginBottom: 'var(--ds-size-4)' }}>Vi ønsker din mening</Heading>
+        <Label htmlFor="my-textarea">Hvordan var din opplevelse?</Label>
+        <Textarea
+          id="my-textarea"
           style={{
-            zIndex: '10',
-            top: 'calc(100vh - 290px)',
-            left: 'calc(100vw - 385px)',
-            margin: 0,
-            maxWidth: '350px',
+            marginBottom: 'var(--ds-size-6)',
           }}
-        >
-          <Heading style={{ marginBottom: 'var(--ds-size-4)' }}>Vi ønsker din mening</Heading>
-          <Label htmlFor="my-textarea">Hvordan var din opplevelse?</Label>
-          <Textarea
-            id="my-textarea"
-            style={{
-              marginBottom: 'var(--ds-size-6)',
-            }}
-          />
-          <Button>Send inn</Button>
-        </Dialog>
-      </Dialog.TriggerContext>
-    </div>
+        />
+        <Button>Send inn</Button>
+      </Dialog>
+    </Flex>
   ),
 };
 
@@ -136,32 +141,20 @@ export const Drawer: Story = {
     const [modal, setModal] = useState(true);
 
     return (
-      <div
-        className={styles.disableStorybookScale}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Checkbox
-          label="Modal"
-          checked={modal}
-          style={{ marginBottom: 'var(--ds-size-4)' }}
-          onChange={(e) => setModal(e.target.checked)}
-        />
+      <Grid justify="center" className={styles.disableStorybookScale}>
+        <Checkbox label="Modal" checked={modal} onChange={(e) => setModal(e.target.checked)} />
         <Fieldset
           onChange={(e: ChangeEvent<HTMLFieldSetElement>) => {
             const target = e.target as unknown as HTMLInputElement;
             setPlacement(target.value as DialogProps['placement']);
           }}
         >
-          <div
+          <Fieldset.Legend>Velg plassering for dialogen</Fieldset.Legend>
+          <Flex
+            columnGap={6}
+            rowGap={4}
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 'var(--ds-size-5)',
-              marginBottom: 'var(--ds-size-8)',
+              marginBottom: 'var(--ds-size-4)',
             }}
           >
             <Radio name="drawer" label="Midten" value="middle" />
@@ -169,20 +162,26 @@ export const Drawer: Story = {
             <Radio name="drawer" label="Bunn" value="bottom" />
             <Radio name="drawer" label="Venstre" value="left" />
             <Radio name="drawer" label="Høyre" value="right" />
-          </div>
+          </Flex>
         </Fieldset>
-        <Dialog.TriggerContext>
-          <Dialog.Trigger>Åpne Dialog</Dialog.Trigger>
-          <Dialog modal={modal} closedby="any" placement={placement} style={{ zIndex: '10' }}>
-            <Dialog.Block>
-              <Paragraph>
-                Dette er en {modal ? 'modal' : 'non-modal'} Dialog med{' '}
-                <code>placement='{placement}'</code>
-              </Paragraph>
-            </Dialog.Block>
-          </Dialog>
-        </Dialog.TriggerContext>
-      </div>
+        <Button command={modal ? 'show-modal' : '--show-non-modal'} commandfor="dialog-drawer">
+          Åpne Dialog
+        </Button>
+        <Dialog
+          id="dialog-drawer"
+          modal={modal}
+          closedby="any"
+          placement={placement}
+          style={{ zIndex: '10' }}
+        >
+          <Dialog.Block>
+            <Paragraph>
+              Dette er en {modal ? 'modal' : 'non-modal'} Dialog med{' '}
+              <code>placement='{placement}'</code>
+            </Paragraph>
+          </Dialog.Block>
+        </Dialog>
+      </Grid>
     );
   },
 };

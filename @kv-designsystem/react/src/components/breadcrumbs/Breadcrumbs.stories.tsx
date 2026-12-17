@@ -3,6 +3,7 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { subcomponents } from './docs/subcomponents';
 
 const meta = {
+  title: 'Komponenter/Breadcrumbs',
   component: Breadcrumbs,
   subcomponents,
   parameters: { layout: 'centered' },
@@ -66,7 +67,7 @@ export const BackOnly: Story = {
   args: {
     'aria-label': 'Du er her:',
   },
-  render: (args) => (
+  render: (_args) => (
     <Breadcrumbs>
       <Breadcrumbs.Link aria-label="Tilbake til Stadnamn" href="#">
         Stadnamn

@@ -1,19 +1,23 @@
+// oxlint-disable import-js/order
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Avatar, type AvatarProps } from './Avatar';
+import { BriefcaseIcon, ChevronUpIcon } from '@navikt/aksel-icons';
 import { Dropdown } from '../dropdown/Dropdown';
+import { Button } from '../button/Button';
 import { Badge } from '../badge/Badge';
 import { Link } from '../link/Link';
-import { BriefcaseIcon, ChevronUpIcon } from '@navikt/aksel-icons';
 import {
   cssVariableArgType,
   moveCssVariablesToStyle,
 } from '../../../.storybook/utils/cssVariableArgTypes';
+import { Flex } from '../layout/Flex';
+import { Avatar, type AvatarProps } from './Avatar';
 
 // Not a prop, but a CSS variable. Added so Controls shows the replacement for the deprecated
 // prop `variant`.
 type AvatarStoryArgs = AvatarProps & { '--dsc-avatar-radius'?: string };
 
 const meta = {
+  title: 'Komponenter/Avatar',
   component: Avatar,
   parameters: { layout: 'centered' },
   argTypes: {
@@ -23,18 +27,9 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--ds-size-4)',
-        }}
-      >
+      <Flex justify="center" alignItems="center">
         <Story />
-      </div>
+      </Flex>
     ),
   ],
 } satisfies Meta<AvatarStoryArgs>;
@@ -74,7 +69,7 @@ export const Content: Story = {
         <BriefcaseIcon aria-hidden />
       </Avatar>
       <Avatar {...args}>
-        <img src={profileImage} aria-hidden />
+        <img src={profileImage} alt="" />
       </Avatar>
     </>
   ),
@@ -156,21 +151,27 @@ export const InDropdown: Story = {
     },
   },
   render: (_args: AvatarProps) => (
-    <Dropdown.TriggerContext>
-      <Dropdown.Trigger variant="tertiary">
-        <Avatar aria-hidden="true" data-size="sm">
+    <>
+      <Button variant="tertiary" popovertarget="avatar-dropdown">
+        <Avatar aria-hidden data-size="sm">
           on
         </Avatar>
         Ola Nordmann
-        <ChevronUpIcon aria-hidden="true" />
-      </Dropdown.Trigger>
-      <Dropdown placement="bottom-end" autoPlacement={false} data-size="md" open>
+        <ChevronUpIcon aria-hidden />
+      </Button>
+      <Dropdown
+        id="avatar-dropdown"
+        placement="bottom-end"
+        autoPlacement={false}
+        data-size="md"
+        open
+      >
         <Dropdown.List>
           <Dropdown.Item>
             <Dropdown.Button>
               <Badge.Position overlap="circle">
                 <Badge data-color="danger" data-size="sm" />
-                <Avatar aria-hidden="true" data-size="xs">
+                <Avatar aria-hidden data-size="xs">
                   on
                 </Avatar>
               </Badge.Position>
@@ -179,7 +180,7 @@ export const InDropdown: Story = {
           </Dropdown.Item>
           <Dropdown.Item>
             <Dropdown.Button>
-              <Avatar aria-hidden="true" data-size="xs" aria-label="Ola Nordmann">
+              <Avatar aria-hidden data-size="xs" aria-label="Ola Nordmann">
                 <BriefcaseIcon aria-hidden />
               </Avatar>
               Sogndal kommune
@@ -187,7 +188,7 @@ export const InDropdown: Story = {
           </Dropdown.Item>
         </Dropdown.List>
       </Dropdown>
-    </Dropdown.TriggerContext>
+    </>
   ),
 };
 

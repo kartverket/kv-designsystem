@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Textfield } from './Textfield';
 import { Tag } from '../tag/Tag';
+import { Textfield } from './Textfield';
 
 const meta = {
+  title: 'Komponenter/Textfield',
+  component: Textfield,
   args: {
     label: '',
   },
-  component: Textfield,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Textfield>;
 
