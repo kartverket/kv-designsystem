@@ -90,7 +90,7 @@ Repository paths live in **one runtime configuration file**, `sources.json`. It 
 
 There is no fixed component inventory, theme name list or expected component count. Missing optional files, invalid token JSON, duplicate titles and unsupported metadata are reported in diagnostics rather than taking unrelated documentation offline. Duplicate document IDs receive a path-derived suffix; use the IDs returned by discovery tools.
 
-The indexer reads static TypeScript/JavaScript syntax without running it. It handles ordinary object metadata, aliases, static spreads, function stories, named exports, string/regex story filters, MDX namespace imports and literal Meta titles. Fenced code examples and HTML comments are masked when finding Meta tags, so removing them cannot create new tags. It is intentionally not a full Storybook interpreter: computed metadata and new Storybook APIs may need parser support. Storybook links are inferred from the story IDs and `storybookBaseUrl`; they are not checked against the deployed website.
+The indexer reads static TypeScript/JavaScript syntax without running it. It handles ordinary object metadata, aliases, static spreads, function stories, named exports, string/regex story filters, MDX namespace imports and literal Meta titles. Fenced code examples and complete HTML comments are masked when finding Meta tags; a tag is only accepted if its name delimiter existed in the original text. It is intentionally not a full Storybook interpreter: computed metadata and new Storybook APIs may need parser support. Storybook links are inferred from the story IDs and `storybookBaseUrl`; they are not checked against the deployed website.
 
 ## Freshness and speed
 

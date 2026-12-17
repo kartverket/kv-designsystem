@@ -231355,7 +231355,8 @@ function maskHtmlComments(content) {
     const start = content.indexOf("<!--", cursor);
     if (start < 0) break;
     const end = content.indexOf("-->", start + 4);
-    const next = end < 0 ? content.length : end + 3;
+    if (end < 0) break;
+    const next = end + 3;
     parts.push(content.slice(cursor, start), mask(content.slice(start, next)));
     cursor = next;
   }
@@ -231555,7 +231556,12 @@ test("index tolerates metadata changes, malformed tokens, collisions and relocat
       "docs/CommentBoundary.mdx",
       '<Me<!-- <Meta title="Hidden in comment" /> -->ta title="Wrong title" />\n<Meta title="Correct comment title" />'
     );
-    await put(root, "docs/CommentOpen.mdx", '<!-- <Meta title="Hidden in open comment" />');
+    await put(root, "docs/LiteralComment.mdx", '<Meta title={"Guides/<!--"} />');
+    await put(
+      root,
+      "docs/MaskedDelimiter.mdx",
+      '<Meta<!--x-->title="Wrong delimiter title" />\n<Meta title="Correct delimiter title" />'
+    );
     let catalog = await loadCatalog(root);
     assert2.notEqual(catalog.snapshot, initial.snapshot);
     assert2.ok(catalog.component("Button").content.includes("Button documentation"));
@@ -231568,8 +231574,10 @@ test("index tolerates metadata changes, malformed tokens, collisions and relocat
     assert2.equal(new Set(catalog.docs.map((doc) => doc.id)).size, catalog.docs.length);
     assert2.ok(catalog.document("correct-title--docs"));
     assert2.ok(catalog.document("correct-comment-title--docs"));
-    assert2.ok(catalog.document("commentopen--docs"));
+    assert2.ok(catalog.document("guides--docs"));
+    assert2.ok(catalog.document("correct-delimiter-title--docs"));
     assert2.equal(catalog.list({ query: "Wrong title" }).total, 0);
+    assert2.equal(catalog.list({ query: "Wrong delimiter title" }).total, 0);
     const count = catalog.status().diagnostics.length;
     assert2.equal((await loadCatalog(root)).status().diagnostics.length, count);
     await cp(join(root, "docs"), join(root, "moved"), { recursive: true });

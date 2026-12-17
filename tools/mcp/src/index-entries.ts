@@ -388,7 +388,7 @@ function parseStories(
 
 const mask = (text: string): string => text.replace(/[^\r\n]/g, ' ');
 
-// Preserve the gap so removing a comment cannot join text into a new <!-- or <Meta tag.
+// Preserve offsets so removing a comment cannot join text into a new tag.
 export function maskHtmlComments(content: string): string {
   const parts: string[] = [];
   let cursor = 0;
@@ -396,7 +396,8 @@ export function maskHtmlComments(content: string): string {
     const start = content.indexOf('<!--', cursor);
     if (start < 0) break;
     const end = content.indexOf('-->', start + 4);
-    const next = end < 0 ? content.length : end + 3;
+    if (end < 0) break;
+    const next = end + 3;
     parts.push(content.slice(cursor, start), mask(content.slice(start, next)));
     cursor = next;
   }
@@ -440,7 +441,16 @@ function parseDocument(
   let metaPath: string | undefined;
   let sawMeta = false;
   for (const name of metaNames) {
-    const tag = text.match(new RegExp(`<${name}\\b[\\s\\S]*?\\/>`))?.[0];
+    const pattern = new RegExp(`<${name}\\b[\\s\\S]*?\\/>`, 'g');
+    let tag: string | undefined;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(text)) !== null) {
+      // Masked comments must not turn `<Meta<!--...-->title` into a valid tag.
+      const delimiter = match.index + name.length + 1;
+      if (content[delimiter] !== text[delimiter]) continue;
+      tag = match[0];
+      break;
+    }
     if (!tag) continue;
     sawMeta = true;
     const tagAst = ts.createSourceFile(
