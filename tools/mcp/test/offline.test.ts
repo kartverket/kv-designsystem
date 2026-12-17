@@ -263,6 +263,17 @@ test('index parses valid MDX, reports invalid syntax and handles relocated sourc
       'docs/ValidRawPath.mdx',
       '<Example path="C:\\" />\n<Meta title="Valid raw path" />',
     );
+    await put(
+      root,
+      'docs/NestedFragment.mdx',
+      '`<Meta title="Wrong inline title" />`\n\n<><Meta title="Guides/Nested fragment" /></>',
+    );
+    await put(
+      root,
+      'docs/NestedLayout.mdx',
+      "import { Meta as StoryMeta } from '@storybook/addon-docs/blocks';\nimport * as Stories from './components/button/ButtonExtra.stories';\n\n<Layout><StoryMeta of={Stories} /></Layout>",
+    );
+    await put(root, 'docs/InlineMeta.mdx', 'Intro <Meta title="Guides/Inline" /> and more text.');
     let catalog = await loadCatalog(root);
     assert.notEqual(catalog.snapshot, initial.snapshot);
     assert.ok(catalog.component('Button').content.includes('Button documentation'));
@@ -287,6 +298,19 @@ test('index parses valid MDX, reports invalid syntax and handles relocated sourc
     assert.ok(catalog.document('guides-quotes--docs'));
     assert.ok(catalog.document('visible-jsx-title--docs'));
     assert.ok(catalog.document('valid-raw-path--docs'));
+    assert.ok(catalog.document('guides-nested-fragment--docs'));
+    assert.ok(catalog.document('guides-inline--docs'));
+    assert.deepEqual(
+      catalog.docs.find((doc) => doc.path === 'docs/NestedLayout.mdx')?.primaryStory,
+      {
+        path: 'docs/components/button/ButtonExtra.stories.tsx',
+        exportName: 'Loading',
+      },
+    );
+    assert.equal(
+      catalog.docs.find((doc) => doc.path === 'docs/NestedLayout.mdx')?.id,
+      'components-actions-button-extra--docs',
+    );
     for (const name of [
       'CommentBoundary',
       'LiteralCompleteComment',
@@ -313,6 +337,7 @@ test('index parses valid MDX, reports invalid syntax and handles relocated sourc
     assert.equal(catalog.list({ query: 'Hidden example' }).total, 0);
     assert.equal(catalog.list({ query: 'Hidden expression' }).total, 0);
     assert.equal(catalog.list({ query: 'Hidden line' }).total, 0);
+    assert.equal(catalog.list({ query: 'Wrong inline title' }).total, 0);
     // Diagnostics are not duplicated when the cached snapshot is reused.
     const count = catalog.status().diagnostics.length;
     assert.equal((await loadCatalog(root)).status().diagnostics.length, count);

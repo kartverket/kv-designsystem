@@ -4,6 +4,7 @@ import ts from '@typescript/typescript6';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkMdx from 'remark-mdx';
+import { EXIT, visit } from 'unist-util-visit';
 import { under } from './config.js';
 import {
   message,
@@ -447,28 +448,35 @@ function parseDocument(
   let title: string | undefined;
   let story: StoryGroup | undefined;
   let metaPath: string | undefined;
-  const meta = tree?.children.find(
-    (node) => node.type === 'mdxJsxFlowElement' && node.name && metaNames.has(node.name),
-  );
-  if (meta?.type === 'mdxJsxFlowElement') {
-    for (const attribute of meta.attributes) {
-      if (attribute.type !== 'mdxJsxAttribute') continue;
-      const value = attribute.value;
-      const expression =
-        typeof value === 'object' && value?.type === 'mdxJsxAttributeValueExpression'
-          ? staticMetaExpression(value.value)
-          : undefined;
-      if (attribute.name === 'title') {
-        if (typeof value === 'string') title = value;
-        else if (expression && ts.isStringLiteralLike(expression)) title = expression.text;
+  let sawMeta = false;
+  if (tree)
+    visit(tree, (node) => {
+      if (
+        (node.type !== 'mdxJsxFlowElement' && node.type !== 'mdxJsxTextElement') ||
+        !node.name ||
+        !metaNames.has(node.name)
+      )
+        return;
+      sawMeta = true;
+      for (const attribute of node.attributes) {
+        if (attribute.type !== 'mdxJsxAttribute') continue;
+        const value = attribute.value;
+        const expression =
+          typeof value === 'object' && value?.type === 'mdxJsxAttributeValueExpression'
+            ? staticMetaExpression(value.value)
+            : undefined;
+        if (attribute.name === 'title') {
+          if (typeof value === 'string') title = value;
+          else if (expression && ts.isStringLiteralLike(expression)) title = expression.text;
+        }
+        if (attribute.name === 'of' && expression && ts.isIdentifier(expression)) {
+          metaPath = associated.get(expression.text);
+          story = stories.get(metaPath ?? '');
+        }
       }
-      if (attribute.name === 'of' && expression && ts.isIdentifier(expression)) {
-        metaPath = associated.get(expression.text);
-        story = stories.get(metaPath ?? '');
-      }
-    }
-  }
-  if (meta && !title && !story)
+      return EXIT;
+    });
+  if (sawMeta && !title && !story)
     warn('Unresolved MDX metadata: title inferred from path; full source remains available.');
   const resolvedTitle = title ?? story?.title ?? autoTitle(path, config.documentationRoot);
   return {
