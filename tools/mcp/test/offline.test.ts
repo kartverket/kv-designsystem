@@ -21,6 +21,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Client, StdioClientTransport } from '../src/runtime.js';
 import { loadCatalog, type Catalog } from '../src/catalog.js';
+import { maskHtmlComments } from '../src/index-entries.js';
 import type { SourceConfig } from '../src/types.js';
 
 const directory = fileURLToPath(new URL('../', import.meta.url));
@@ -162,6 +163,14 @@ test('offline generated artifacts match all maintained inputs', async () => {
   for (const folder of ['src', 'scripts', 'test']) await checkInputs(folder);
 });
 
+test('masking an HTML comment cannot create a new comment opener', () => {
+  const source = '<!<!--x-->--\n<Meta title="Real title" />';
+  const masked = maskHtmlComments(source);
+  assert.equal(masked.length, source.length);
+  assert.doesNotMatch(masked, /<!--/);
+  assert.ok(masked.endsWith('\n<Meta title="Real title" />'));
+});
+
 test('index tolerates metadata changes, malformed tokens, collisions and relocated source roots', async () => {
   const root = await fixture();
   try {
@@ -206,6 +215,12 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
       'docs/WithFence.mdx',
       '```tsx\n<Meta title="Wrong title" />\n```\n\n<Meta title="Correct title" />',
     );
+    await put(
+      root,
+      'docs/CommentBoundary.mdx',
+      '<Me<!-- <Meta title="Hidden in comment" /> -->ta title="Wrong title" />\n<Meta title="Correct comment title" />',
+    );
+    await put(root, 'docs/CommentOpen.mdx', '<!-- <Meta title="Hidden in open comment" />');
     let catalog = await loadCatalog(root);
     assert.notEqual(catalog.snapshot, initial.snapshot);
     assert.ok(catalog.component('Button').content.includes('Button documentation'));
@@ -217,6 +232,9 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
     assert.equal(catalog.list({ query: 'Shared title' }).total, 2);
     assert.equal(new Set(catalog.docs.map((doc) => doc.id)).size, catalog.docs.length);
     assert.ok(catalog.document('correct-title--docs'));
+    assert.ok(catalog.document('correct-comment-title--docs'));
+    assert.ok(catalog.document('commentopen--docs'));
+    assert.equal(catalog.list({ query: 'Wrong title' }).total, 0);
     // Diagnostics are not duplicated when the cached snapshot is reused.
     const count = catalog.status().diagnostics.length;
     assert.equal((await loadCatalog(root)).status().diagnostics.length, count);

@@ -386,6 +386,24 @@ function parseStories(
   return group;
 }
 
+const mask = (text: string): string => text.replace(/[^\r\n]/g, ' ');
+
+// Preserve the gap so removing a comment cannot join text into a new <!-- or <Meta tag.
+export function maskHtmlComments(content: string): string {
+  const parts: string[] = [];
+  let cursor = 0;
+  while (true) {
+    const start = content.indexOf('<!--', cursor);
+    if (start < 0) break;
+    const end = content.indexOf('-->', start + 4);
+    const next = end < 0 ? content.length : end + 3;
+    parts.push(content.slice(cursor, start), mask(content.slice(start, next)));
+    cursor = next;
+  }
+  parts.push(content.slice(cursor));
+  return parts.join('');
+}
+
 function parseDocument(
   path: string,
   content: string,
@@ -394,9 +412,9 @@ function parseDocument(
   warn: (text: string) => void,
 ): Entry {
   // Mask examples so a Meta tag shown in a fenced code block isn't treated as metadata.
-  const text = content
-    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '')
-    .replace(/<!--[\s\S]*?-->/g, '');
+  const text = maskHtmlComments(
+    content.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, mask),
+  );
   const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const associated = new Map<string, string>();
   const metaNames = new Set(['Meta']);
