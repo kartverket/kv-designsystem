@@ -231348,20 +231348,55 @@ var schema = external_exports.object({
 
 // src/index-entries.ts
 var mask = (text) => text.replace(/[^\r\n]/g, " ");
-function maskHtmlComments(content) {
-  const parts = [];
-  let cursor = 0;
-  while (true) {
-    const start = content.indexOf("<!--", cursor);
-    if (start < 0) break;
-    const end = content.indexOf("-->", start + 4);
-    if (end < 0) break;
-    const next = end + 3;
-    parts.push(content.slice(cursor, start), mask(content.slice(start, next)));
-    cursor = next;
+function skipQuotedString(content, start) {
+  const quote = content[start];
+  let index = start + 1;
+  while (index < content.length) {
+    if (content[index] === "\\") index += 2;
+    else if (content[index] === quote) return index + 1;
+    else index += 1;
   }
-  parts.push(content.slice(cursor));
-  return parts.join("");
+  return index;
+}
+function findHtmlCommentSpans(content) {
+  const spans = [];
+  let index = 0;
+  let inJsxTag = false;
+  let expressionDepth = 0;
+  while (index < content.length) {
+    const char = content[index];
+    if (inJsxTag && (char === '"' || char === "'" || char === "`")) {
+      index = skipQuotedString(content, index);
+      continue;
+    }
+    if (content.startsWith("<!--", index)) {
+      const commentEnd = content.indexOf("-->", index + 4);
+      if (commentEnd < 0) break;
+      const end = commentEnd + 3;
+      spans.push({ start: index, end });
+      index = end;
+      continue;
+    }
+    if (inJsxTag) {
+      if (char === "{") expressionDepth += 1;
+      else if (char === "}" && expressionDepth > 0) expressionDepth -= 1;
+      else if (char === ">" && expressionDepth === 0) inJsxTag = false;
+    } else if (char === "<" && /[A-Za-z]/.test(content[index + 1] ?? "")) {
+      inJsxTag = true;
+    }
+    index += 1;
+  }
+  return spans;
+}
+function maskHtmlComments(content) {
+  const maskedParts = [];
+  let lastEnd = 0;
+  for (const { start, end } of findHtmlCommentSpans(content)) {
+    maskedParts.push(content.slice(lastEnd, start), mask(content.slice(start, end)));
+    lastEnd = end;
+  }
+  maskedParts.push(content.slice(lastEnd));
+  return maskedParts.join("");
 }
 
 // test/offline.test.ts
@@ -231559,8 +231594,18 @@ test("index tolerates metadata changes, malformed tokens, collisions and relocat
     await put(root, "docs/LiteralComment.mdx", '<Meta title={"Guides/<!--"} />');
     await put(
       root,
+      "docs/LiteralCompleteComment.mdx",
+      '<Meta title={"Guides/<!-- example -->"} />\n<!-- <Meta title="Hidden" /> -->'
+    );
+    await put(
+      root,
       "docs/MaskedDelimiter.mdx",
       '<Meta<!--x-->title="Wrong delimiter title" />\n<Meta title="Correct delimiter title" />'
+    );
+    await put(
+      root,
+      "docs/UnclosedDelimiter.mdx",
+      '<Meta<!--x-->title="Wrong unclosed title"\n<Meta title="Correct unclosed title" />'
     );
     let catalog = await loadCatalog(root);
     assert2.notEqual(catalog.snapshot, initial.snapshot);
@@ -231575,9 +231620,12 @@ test("index tolerates metadata changes, malformed tokens, collisions and relocat
     assert2.ok(catalog.document("correct-title--docs"));
     assert2.ok(catalog.document("correct-comment-title--docs"));
     assert2.ok(catalog.document("guides--docs"));
+    assert2.ok(catalog.document("guides-example--docs"));
     assert2.ok(catalog.document("correct-delimiter-title--docs"));
+    assert2.ok(catalog.document("correct-unclosed-title--docs"));
     assert2.equal(catalog.list({ query: "Wrong title" }).total, 0);
     assert2.equal(catalog.list({ query: "Wrong delimiter title" }).total, 0);
+    assert2.equal(catalog.list({ query: "Wrong unclosed title" }).total, 0);
     const count = catalog.status().diagnostics.length;
     assert2.equal((await loadCatalog(root)).status().diagnostics.length, count);
     await cp(join(root, "docs"), join(root, "moved"), { recursive: true });

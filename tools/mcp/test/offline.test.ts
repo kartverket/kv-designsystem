@@ -223,8 +223,18 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
     await put(root, 'docs/LiteralComment.mdx', '<Meta title={"Guides/<!--"} />');
     await put(
       root,
+      'docs/LiteralCompleteComment.mdx',
+      '<Meta title={"Guides/<!-- example -->"} />\n<!-- <Meta title="Hidden" /> -->',
+    );
+    await put(
+      root,
       'docs/MaskedDelimiter.mdx',
       '<Meta<!--x-->title="Wrong delimiter title" />\n<Meta title="Correct delimiter title" />',
+    );
+    await put(
+      root,
+      'docs/UnclosedDelimiter.mdx',
+      '<Meta<!--x-->title="Wrong unclosed title"\n<Meta title="Correct unclosed title" />',
     );
     let catalog = await loadCatalog(root);
     assert.notEqual(catalog.snapshot, initial.snapshot);
@@ -239,9 +249,12 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
     assert.ok(catalog.document('correct-title--docs'));
     assert.ok(catalog.document('correct-comment-title--docs'));
     assert.ok(catalog.document('guides--docs'));
+    assert.ok(catalog.document('guides-example--docs'));
     assert.ok(catalog.document('correct-delimiter-title--docs'));
+    assert.ok(catalog.document('correct-unclosed-title--docs'));
     assert.equal(catalog.list({ query: 'Wrong title' }).total, 0);
     assert.equal(catalog.list({ query: 'Wrong delimiter title' }).total, 0);
+    assert.equal(catalog.list({ query: 'Wrong unclosed title' }).total, 0);
     // Diagnostics are not duplicated when the cached snapshot is reused.
     const count = catalog.status().diagnostics.length;
     assert.equal((await loadCatalog(root)).status().diagnostics.length, count);

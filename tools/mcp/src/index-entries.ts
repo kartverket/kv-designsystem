@@ -386,23 +386,76 @@ function parseStories(
   return group;
 }
 
+// Keep source positions and line breaks intact when hiding ignored text.
 const mask = (text: string): string => text.replace(/[^\r\n]/g, ' ');
 
-// Preserve offsets so removing a comment cannot join text into a new tag.
-export function maskHtmlComments(content: string): string {
-  const parts: string[] = [];
-  let cursor = 0;
-  while (true) {
-    const start = content.indexOf('<!--', cursor);
-    if (start < 0) break;
-    const end = content.indexOf('-->', start + 4);
-    if (end < 0) break;
-    const next = end + 3;
-    parts.push(content.slice(cursor, start), mask(content.slice(start, next)));
-    cursor = next;
+// Skip a quoted JSX value, including any escaped quote characters.
+function skipQuotedString(content: string, start: number): number {
+  const quote = content[start];
+  let index = start + 1;
+  while (index < content.length) {
+    if (content[index] === '\\') index += 2;
+    else if (content[index] === quote) return index + 1;
+    else index += 1;
   }
-  parts.push(content.slice(cursor));
-  return parts.join('');
+  return index;
+}
+
+// Find complete HTML comments, but not comment markers inside quoted JSX values.
+function findHtmlCommentSpans(content: string): { start: number; end: number }[] {
+  const spans: { start: number; end: number }[] = [];
+  let index = 0;
+  let inJsxTag = false;
+  let expressionDepth = 0;
+  while (index < content.length) {
+    const char = content[index];
+    if (inJsxTag && (char === '"' || char === "'" || char === '`')) {
+      index = skipQuotedString(content, index);
+      continue;
+    }
+    if (content.startsWith('<!--', index)) {
+      const commentEnd = content.indexOf('-->', index + 4);
+      if (commentEnd < 0) break;
+      const end = commentEnd + 3;
+      spans.push({ start: index, end });
+      index = end;
+      continue;
+    }
+    if (inJsxTag) {
+      if (char === '{') expressionDepth += 1;
+      else if (char === '}' && expressionDepth > 0) expressionDepth -= 1;
+      else if (char === '>' && expressionDepth === 0) inJsxTag = false;
+    } else if (char === '<' && /[A-Za-z]/.test(content[index + 1] ?? '')) {
+      inJsxTag = true;
+    }
+    index += 1;
+  }
+  return spans;
+}
+
+// Hide comments without joining the text on either side of them.
+export function maskHtmlComments(content: string): string {
+  const maskedParts: string[] = [];
+  let lastEnd = 0;
+  for (const { start, end } of findHtmlCommentSpans(content)) {
+    maskedParts.push(content.slice(lastEnd, start), mask(content.slice(start, end)));
+    lastEnd = end;
+  }
+  maskedParts.push(content.slice(lastEnd));
+  return maskedParts.join('');
+}
+
+// Ignore Meta tags whose name boundary was created by comment masking.
+function findMetaTag(masked: string, source: string, name: string): string | undefined {
+  const pattern = new RegExp(`<${name}\\b`, 'g');
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(masked)) !== null) {
+    const nameBoundary = match.index + match[0].length;
+    if (source[nameBoundary] !== masked[nameBoundary]) continue;
+    const end = masked.indexOf('/>', nameBoundary);
+    return end < 0 ? undefined : masked.slice(match.index, end + 2);
+  }
+  return undefined;
 }
 
 function parseDocument(
@@ -441,16 +494,7 @@ function parseDocument(
   let metaPath: string | undefined;
   let sawMeta = false;
   for (const name of metaNames) {
-    const pattern = new RegExp(`<${name}\\b[\\s\\S]*?\\/>`, 'g');
-    let tag: string | undefined;
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(text)) !== null) {
-      // Masked comments must not turn `<Meta<!--...-->title` into a valid tag.
-      const delimiter = match.index + name.length + 1;
-      if (content[delimiter] !== text[delimiter]) continue;
-      tag = match[0];
-      break;
-    }
+    const tag = findMetaTag(text, content, name);
     if (!tag) continue;
     sawMeta = true;
     const tagAst = ts.createSourceFile(
