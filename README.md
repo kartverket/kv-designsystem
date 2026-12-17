@@ -72,6 +72,10 @@ Dette er et pnpm-workspace som styres med [Nx](https://nx.dev/). Alle kommandoer
 > [!NOTE]
 > `pnpm build` sjekker formatering og kjører deretter typesjekk, linting (inkludert sirkulære avhengigheter og MDX-kontroller) og bygg for alle prosjekter som er endret siden `main`. Det er det samme som CI kjører, så vi anbefaler den før du pusher.
 
+### MDX-dokumentasjon
+
+Dokumentasjon i `.mdx` må ha gyldig MDX-syntaks. Bruk `{/* ... */}` i stedet for HTML-kommentarer (`<!-- ... -->`), ha en tom linje etter importene, og lukk JSX-tagger og uttrykk. Legg eksempelkode i kodeblokker eller inline-kode. Importer `Meta` fra Storybook, og bruk en statisk `title` eller `of` med et importert stories-namespace. MCP-verktøyet evaluerer ikke dynamiske titler; ved parsefeil er kilden fortsatt søkbar, men tittel og ID utledes fra filstien. Se [skrivekrav og feilsøking for MDX](./tools/mcp/README.md#skrive-mdx-dokumentasjon).
+
 > [!NOTE]
 > Nx sine innebygde kommandoer `pnpm nx format:check` og `pnpm nx format:write` bruker også oxfmt med `.oxfmtrc.json`, så de gir samme resultat. CI bruker `pnpm format:check`, så vi anbefaler `pnpm format` og `pnpm format:check`.
 

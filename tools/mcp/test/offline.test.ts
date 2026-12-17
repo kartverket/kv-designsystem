@@ -55,7 +55,7 @@ async function fixture(): Promise<string> {
   await put(
     root,
     'docs/components/button/Button.mdx',
-    "import { Meta as StoryMeta } from '@storybook/addon-docs/blocks';\nimport * as Stories from './Button.stories';\nimport * as Extra from './ButtonExtra.stories';\n<StoryMeta of={Stories} />\n\n# Button documentation\n\nUse the button for actions.\n\n<Primary />\n<Controls />\n\n<Canvas of={Extra.Loading}/>\n",
+    "import { Meta as StoryMeta } from '@storybook/addon-docs/blocks';\nimport * as Stories from './Button.stories';\nimport * as Extra from './ButtonExtra.stories';\n\n<StoryMeta of={Stories} />\n\n# Button documentation\n\nUse the button for actions.\n\n<Primary />\n<Controls />\n\n<Canvas of={Extra.Loading}/>\n",
   );
   await put(
     root,
@@ -66,7 +66,7 @@ async function fixture(): Promise<string> {
   await put(
     root,
     'docs/components/typography/Typography.mdx',
-    'import * as LabelStories from \'./label/Label.stories\';\n<Meta title="Components/Typography" />\n\n# Typography\n',
+    'import * as LabelStories from \'./label/Label.stories\';\n\n<Meta title="Components/Typography" />\n\n# Typography\n',
   );
   await put(
     root,
@@ -162,7 +162,7 @@ test('offline generated artifacts match all maintained inputs', async () => {
   for (const folder of ['src', 'scripts', 'test']) await checkInputs(folder);
 });
 
-test('index tolerates metadata changes, malformed tokens, collisions and relocated source roots', async () => {
+test('index parses valid MDX, reports invalid syntax and handles relocated source roots', async () => {
   const root = await fixture();
   try {
     const initial = await loadCatalog(root);
@@ -206,6 +206,74 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
       'docs/WithFence.mdx',
       '```tsx\n<Meta title="Wrong title" />\n```\n\n<Meta title="Correct title" />',
     );
+    await put(
+      root,
+      'docs/CommentBoundary.mdx',
+      '<Me<!-- <Meta title="Hidden in comment" /> -->ta title="Wrong title" />\n<Meta title="Correct comment title" />',
+    );
+    await put(root, 'docs/LiteralComment.mdx', '<Meta title={"Guides/<!--"} />');
+    await put(
+      root,
+      'docs/LiteralCompleteComment.mdx',
+      '<Meta title={"Guides/<!-- example -->"} />\n<!-- <Meta title="Hidden" /> -->',
+    );
+    await put(
+      root,
+      'docs/MaskedDelimiter.mdx',
+      '<Meta<!--x-->title="Wrong delimiter title" />\n<Meta title="Correct delimiter title" />',
+    );
+    await put(
+      root,
+      'docs/UnclosedDelimiter.mdx',
+      '<Meta<!--x-->title="Wrong unclosed title"\n<Meta title="Correct unclosed title" />',
+    );
+    await put(
+      root,
+      'docs/RawPath.mdx',
+      '<Example path="C:\\" />\n<!-- <Meta title="Hidden path" /> -->\n<Meta title="Correct path" />',
+    );
+    await put(
+      root,
+      'docs/QuotedExample.mdx',
+      `<Example code={'<!-- <Meta title="Hidden example" /> -->'} />\n<Meta title="Correct example" />`,
+    );
+    await put(
+      root,
+      'docs/ExpressionComment.mdx',
+      "<Example value={/* don't skip <Meta title='Hidden expression' /> */ 1} />\n<Meta title='Correct expression' />",
+    );
+    await put(
+      root,
+      'docs/LineComment.mdx',
+      '<Example value={// <Meta title="Hidden line" />\n1} />\n<Meta title="Correct line" />',
+    );
+    await put(root, 'docs/InlineCode.mdx', '`<Button`\n\n<Meta title="Real inline title" />');
+    await put(
+      root,
+      'docs/RegexAndText.mdx',
+      `<Example>don't hide the following tag</Example>\n<Meta title="Guides/Quotes" parameters={{ pattern: /"/ }} />`,
+    );
+    await put(
+      root,
+      'docs/JsxComment.mdx',
+      '{/* <Meta title="Hidden JSX comment" /> */}\n<Meta title="Visible JSX title" />',
+    );
+    await put(
+      root,
+      'docs/ValidRawPath.mdx',
+      '<Example path="C:\\" />\n<Meta title="Valid raw path" />',
+    );
+    await put(
+      root,
+      'docs/NestedFragment.mdx',
+      '`<Meta title="Wrong inline title" />`\n\n<><Meta title="Guides/Nested fragment" /></>',
+    );
+    await put(
+      root,
+      'docs/NestedLayout.mdx',
+      "import { Meta as StoryMeta } from '@storybook/addon-docs/blocks';\nimport * as Stories from './components/button/ButtonExtra.stories';\n\n<Layout><StoryMeta of={Stories} /></Layout>",
+    );
+    await put(root, 'docs/InlineMeta.mdx', 'Intro <Meta title="Guides/Inline" /> and more text.');
     let catalog = await loadCatalog(root);
     assert.notEqual(catalog.snapshot, initial.snapshot);
     assert.ok(catalog.component('Button').content.includes('Button documentation'));
@@ -217,6 +285,59 @@ test('index tolerates metadata changes, malformed tokens, collisions and relocat
     assert.equal(catalog.list({ query: 'Shared title' }).total, 2);
     assert.equal(new Set(catalog.docs.map((doc) => doc.id)).size, catalog.docs.length);
     assert.ok(catalog.document('correct-title--docs'));
+    assert.ok(catalog.document('commentboundary--docs'));
+    assert.ok(catalog.document('guides--docs'));
+    assert.ok(catalog.document('literalcompletecomment--docs'));
+    assert.ok(catalog.document('maskeddelimiter--docs'));
+    assert.ok(catalog.document('uncloseddelimiter--docs'));
+    assert.ok(catalog.document('rawpath--docs'));
+    assert.ok(catalog.document('correct-example--docs'));
+    assert.ok(catalog.document('correct-expression--docs'));
+    assert.ok(catalog.document('correct-line--docs'));
+    assert.ok(catalog.document('real-inline-title--docs'));
+    assert.ok(catalog.document('guides-quotes--docs'));
+    assert.ok(catalog.document('visible-jsx-title--docs'));
+    assert.ok(catalog.document('valid-raw-path--docs'));
+    assert.ok(catalog.document('guides-nested-fragment--docs'));
+    assert.ok(catalog.document('guides-inline--docs'));
+    assert.deepEqual(
+      catalog.docs.find((doc) => doc.path === 'docs/NestedLayout.mdx')?.primaryStory,
+      {
+        path: 'docs/components/button/ButtonExtra.stories.tsx',
+        exportName: 'Loading',
+      },
+    );
+    assert.equal(
+      catalog.docs.find((doc) => doc.path === 'docs/NestedLayout.mdx')?.id,
+      'components-actions-button-extra--docs',
+    );
+    for (const name of [
+      'CommentBoundary',
+      'LiteralCompleteComment',
+      'MaskedDelimiter',
+      'UnclosedDelimiter',
+      'RawPath',
+    ]) {
+      assert.equal(catalog.document(`${name.toLowerCase()}--docs`).title, name);
+      assert.ok(
+        catalog
+          .status()
+          .diagnostics.some(
+            (item) =>
+              item.path === `docs/${name}.mdx` &&
+              item.message.includes('Title and ID inferred from path'),
+          ),
+        `${name} must report why its metadata was not indexed`,
+      );
+    }
+    assert.equal(catalog.list({ query: 'Wrong title' }).total, 0);
+    assert.equal(catalog.list({ query: 'Wrong delimiter title' }).total, 0);
+    assert.equal(catalog.list({ query: 'Wrong unclosed title' }).total, 0);
+    assert.equal(catalog.list({ query: 'Hidden path' }).total, 0);
+    assert.equal(catalog.list({ query: 'Hidden example' }).total, 0);
+    assert.equal(catalog.list({ query: 'Hidden expression' }).total, 0);
+    assert.equal(catalog.list({ query: 'Hidden line' }).total, 0);
+    assert.equal(catalog.list({ query: 'Wrong inline title' }).total, 0);
     // Diagnostics are not duplicated when the cached snapshot is reused.
     const count = catalog.status().diagnostics.length;
     assert.equal((await loadCatalog(root)).status().diagnostics.length, count);
@@ -252,7 +373,7 @@ test('search ranks by relevance, unknown names get suggestions, dependencies exp
     const catalog = await loadCatalog(root);
     const hits = catalog.search({ query: 'button documentation' });
     assert.equal(hits.items[0]?.path, 'docs/components/button/Button.mdx');
-    assert.equal(hits.items[0]?.line, 6, 'snippet anchors on the heading, not the import lines');
+    assert.equal(hits.items[0]?.line, 7, 'snippet anchors on the heading, not the import lines');
     assert.ok(hits.items[0]?.snippet.includes('# Button documentation'));
     assert.ok((hits.items[0]?.matches ?? 0) >= 2);
     assert.ok(
@@ -382,7 +503,7 @@ test('documents inline examples with package imports and exports resolve shared 
     await put(
       root,
       'docs/components/chip/Chip.mdx',
-      "import * as Stories from './Chip.stories';\n<Meta of={Stories} />\n\n# Chip\n\n<Canvas of={Stories.Colors} />\n<Canvas of={Stories.Reused} />\n<Canvas of={Stories.Braces} />\n",
+      "import * as Stories from './Chip.stories';\n\n<Meta of={Stories} />\n\n# Chip\n\n<Canvas of={Stories.Colors} />\n<Canvas of={Stories.Reused} />\n<Canvas of={Stories.Braces} />\n",
     );
     const chip = (await loadCatalog(root)).document('components-chip--docs').content;
     assert.ok(
@@ -608,6 +729,17 @@ test('current checkout documentation remains discoverable without fixed componen
     );
     assert.ok(docs.length > 0);
     assert.equal(catalog.docs.length, docs.length);
+    assert.deepEqual(
+      catalog
+        .status()
+        .diagnostics.filter(
+          (item) =>
+            item.path.endsWith('.mdx') &&
+            item.message.startsWith('Could not parse document metadata'),
+        ),
+      [],
+      'maintained MDX documentation must parse before metadata can be indexed',
+    );
     for (const doc of catalog.docs) assert.ok(catalog.document(doc.id).content.length > 0);
     // Every story file imported by a document must contribute stories to it.
     for (const doc of catalog.docs) {
