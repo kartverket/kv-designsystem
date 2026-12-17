@@ -1,6 +1,10 @@
 import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import ts from '@typescript/typescript6';
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkMdx from 'remark-mdx';
+import { EXIT, visit } from 'unist-util-visit';
 import { under } from './config.js';
 import {
   message,
@@ -22,6 +26,7 @@ const displayName = (value: string): string =>
     .replace(/[_-]+/g, ' ');
 const storyPattern = /\.stories\.[cm]?[jt]sx?$/;
 const docPattern = /\.mdx?$/;
+const mdxParser = unified().use(remarkParse).use(remarkMdx);
 interface StoryGroup {
   title: string;
   id: string;
@@ -386,6 +391,22 @@ function parseStories(
   return group;
 }
 
+function staticMetaExpression(value: string): ts.Expression | undefined {
+  const ast = ts.createSourceFile(
+    'meta.tsx',
+    `(${value});`,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const statement = ast.statements[0];
+  return statement &&
+    ts.isExpressionStatement(statement) &&
+    ts.isParenthesizedExpression(statement.expression)
+    ? statement.expression.expression
+    : undefined;
+}
+
 function parseDocument(
   path: string,
   content: string,
@@ -393,59 +414,68 @@ function parseDocument(
   stories: Map<string, StoryGroup>,
   warn: (text: string) => void,
 ): Entry {
-  // Mask examples so a Meta tag shown in a fenced code block isn't treated as metadata.
-  const text = content
-    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '')
-    .replace(/<!--[\s\S]*?-->/g, '');
-  const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const tree = path.endsWith('.mdx') ? mdxParser.parse(content) : undefined;
   const associated = new Map<string, string>();
   const metaNames = new Set(['Meta']);
-  for (const statement of ast.statements)
-    if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
-      const bindings = statement.importClause?.namedBindings;
-      const specifier = statement.moduleSpecifier.text;
-      if (bindings && ts.isNamespaceImport(bindings) && specifier.startsWith('.')) {
-        const stem = posix.normalize(posix.join(posix.dirname(path), specifier));
-        const resolved = [
-          stem,
-          ...['tsx', 'ts', 'jsx', 'js', 'mts', 'mjs'].map((ext) => `${stem}.${ext}`),
-        ].find((candidate) => stories.has(candidate));
-        if (resolved) associated.set(bindings.name.text, resolved);
-      }
-      if (bindings && ts.isNamedImports(bindings) && specifier.includes('storybook')) {
-        for (const item of bindings.elements)
-          if ((item.propertyName?.text ?? item.name.text) === 'Meta') metaNames.add(item.name.text);
-      }
-    }
-  let title: string | undefined;
-  let story: StoryGroup | undefined;
-  let metaPath: string | undefined;
-  let sawMeta = false;
-  for (const name of metaNames) {
-    const tag = text.match(new RegExp(`<${name}\\b[\\s\\S]*?\\/>`))?.[0];
-    if (!tag) continue;
-    sawMeta = true;
-    const tagAst = ts.createSourceFile(
-      'meta.tsx',
-      `const value = (${tag});`,
+  for (const node of tree?.children ?? []) {
+    if (node.type !== 'mdxjsEsm') continue;
+    const ast = ts.createSourceFile(
+      path,
+      node.value,
       ts.ScriptTarget.Latest,
       true,
       ts.ScriptKind.TSX,
     );
-    const find = (node: ts.Node): void => {
-      if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name)) {
-        const init = node.initializer;
-        const expr = init && ts.isJsxExpression(init) ? init.expression : init;
-        if (node.name.text === 'title' && expr && ts.isStringLiteralLike(expr)) title = expr.text;
-        if (node.name.text === 'of' && expr && ts.isIdentifier(expr)) {
-          metaPath = associated.get(expr.text);
+    for (const statement of ast.statements)
+      if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
+        const bindings = statement.importClause?.namedBindings;
+        const specifier = statement.moduleSpecifier.text;
+        if (bindings && ts.isNamespaceImport(bindings) && specifier.startsWith('.')) {
+          const stem = posix.normalize(posix.join(posix.dirname(path), specifier));
+          const resolved = [
+            stem,
+            ...['tsx', 'ts', 'jsx', 'js', 'mts', 'mjs'].map((ext) => `${stem}.${ext}`),
+          ].find((candidate) => stories.has(candidate));
+          if (resolved) associated.set(bindings.name.text, resolved);
+        }
+        if (bindings && ts.isNamedImports(bindings) && specifier.includes('storybook')) {
+          for (const item of bindings.elements)
+            if ((item.propertyName?.text ?? item.name.text) === 'Meta')
+              metaNames.add(item.name.text);
+        }
+      }
+  }
+  let title: string | undefined;
+  let story: StoryGroup | undefined;
+  let metaPath: string | undefined;
+  let sawMeta = false;
+  if (tree)
+    visit(tree, (node) => {
+      if (
+        (node.type !== 'mdxJsxFlowElement' && node.type !== 'mdxJsxTextElement') ||
+        !node.name ||
+        !metaNames.has(node.name)
+      )
+        return;
+      sawMeta = true;
+      for (const attribute of node.attributes) {
+        if (attribute.type !== 'mdxJsxAttribute') continue;
+        const value = attribute.value;
+        const expression =
+          typeof value === 'object' && value?.type === 'mdxJsxAttributeValueExpression'
+            ? staticMetaExpression(value.value)
+            : undefined;
+        if (attribute.name === 'title') {
+          if (typeof value === 'string') title = value;
+          else if (expression && ts.isStringLiteralLike(expression)) title = expression.text;
+        }
+        if (attribute.name === 'of' && expression && ts.isIdentifier(expression)) {
+          metaPath = associated.get(expression.text);
           story = stories.get(metaPath ?? '');
         }
       }
-      ts.forEachChild(node, find);
-    };
-    find(tagAst);
-  }
+      return EXIT;
+    });
   if (sawMeta && !title && !story)
     warn('Unresolved MDX metadata: title inferred from path; full source remains available.');
   const resolvedTitle = title ?? story?.title ?? autoTitle(path, config.documentationRoot);
@@ -495,7 +525,10 @@ export function indexEntries(
         ),
       );
     } catch (error) {
-      diagnostics.push({ path, message: `Could not resolve document metadata: ${message(error)}` });
+      diagnostics.push({
+        path,
+        message: `Could not parse document metadata: ${message(error)}. Title and ID inferred from path; source remains searchable.`,
+      });
       entries.push({
         id: `${slug(autoTitle(path, config.documentationRoot))}--docs`,
         title: autoTitle(path, config.documentationRoot),
