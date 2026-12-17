@@ -389,35 +389,43 @@ function parseStories(
 // Keep source positions and line breaks intact when hiding ignored text.
 const mask = (text: string): string => text.replace(/[^\r\n]/g, ' ');
 
-// Skip a quoted JSX value, including any escaped quote characters.
-function skipQuotedString(content: string, start: number): number {
+interface Span {
+  start: number;
+  end: number;
+}
+
+// Raw JSX attributes do not escape quotes; strings inside expressions do.
+function skipQuotedString(content: string, start: number, escaped: boolean): number {
   const quote = content[start];
   let index = start + 1;
   while (index < content.length) {
-    if (content[index] === '\\') index += 2;
+    if (escaped && content[index] === '\\') index += 2;
     else if (content[index] === quote) return index + 1;
     else index += 1;
   }
   return index;
 }
 
-// Find complete HTML comments, but not comment markers inside quoted JSX values.
-function findHtmlCommentSpans(content: string): { start: number; end: number }[] {
-  const spans: { start: number; end: number }[] = [];
+// Find comments and quoted JSX values separately so both can be hidden when searching tags.
+function findMdxSpans(content: string): { comments: Span[]; quotedValues: Span[] } {
+  const comments: Span[] = [];
+  const quotedValues: Span[] = [];
   let index = 0;
   let inJsxTag = false;
   let expressionDepth = 0;
   while (index < content.length) {
     const char = content[index];
     if (inJsxTag && (char === '"' || char === "'" || char === '`')) {
-      index = skipQuotedString(content, index);
+      const end = skipQuotedString(content, index, expressionDepth > 0);
+      quotedValues.push({ start: index, end });
+      index = end;
       continue;
     }
     if (content.startsWith('<!--', index)) {
       const commentEnd = content.indexOf('-->', index + 4);
       if (commentEnd < 0) break;
       const end = commentEnd + 3;
-      spans.push({ start: index, end });
+      comments.push({ start: index, end });
       index = end;
       continue;
     }
@@ -430,14 +438,14 @@ function findHtmlCommentSpans(content: string): { start: number; end: number }[]
     }
     index += 1;
   }
-  return spans;
+  return { comments, quotedValues };
 }
 
-// Hide comments without joining the text on either side of them.
-export function maskHtmlComments(content: string): string {
+// Hide selected spans without joining the text on either side of them.
+function maskSpans(content: string, spans: readonly Span[]): string {
   const maskedParts: string[] = [];
   let lastEnd = 0;
-  for (const { start, end } of findHtmlCommentSpans(content)) {
+  for (const { start, end } of spans) {
     maskedParts.push(content.slice(lastEnd, start), mask(content.slice(start, end)));
     lastEnd = end;
   }
@@ -445,14 +453,24 @@ export function maskHtmlComments(content: string): string {
   return maskedParts.join('');
 }
 
+// Keep JSX attribute values intact for parsing while masking actual HTML comments.
+export function maskHtmlComments(content: string): string {
+  return maskSpans(content, findMdxSpans(content).comments);
+}
+
 // Ignore Meta tags whose name boundary was created by comment masking.
-function findMetaTag(masked: string, source: string, name: string): string | undefined {
+function findMetaTag(
+  searchable: string,
+  masked: string,
+  source: string,
+  name: string,
+): string | undefined {
   const pattern = new RegExp(`<${name}\\b`, 'g');
   let match: RegExpExecArray | null;
-  while ((match = pattern.exec(masked)) !== null) {
+  while ((match = pattern.exec(searchable)) !== null) {
     const nameBoundary = match.index + match[0].length;
     if (source[nameBoundary] !== masked[nameBoundary]) continue;
-    const end = masked.indexOf('/>', nameBoundary);
+    const end = searchable.indexOf('/>', nameBoundary);
     return end < 0 ? undefined : masked.slice(match.index, end + 2);
   }
   return undefined;
@@ -469,6 +487,7 @@ function parseDocument(
   const text = maskHtmlComments(
     content.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, mask),
   );
+  const searchable = maskSpans(text, findMdxSpans(text).quotedValues);
   const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const associated = new Map<string, string>();
   const metaNames = new Set(['Meta']);
@@ -494,7 +513,7 @@ function parseDocument(
   let metaPath: string | undefined;
   let sawMeta = false;
   for (const name of metaNames) {
-    const tag = findMetaTag(text, content, name);
+    const tag = findMetaTag(searchable, text, content, name);
     if (!tag) continue;
     sawMeta = true;
     const tagAst = ts.createSourceFile(
