@@ -1,0 +1,151 @@
+/* The list cannot query its own width; this wrapper is the container for its breakpoints. */
+.kvds-description-list-container {
+  --kvdsc-description-list-circle-size: var(--ds-size-10);
+  --kvdsc-description-list-circle-icon-size: var(--ds-size-6);
+  --kvdsc-description-list-pair-gap: var(--ds-size-5);
+  container: kvds-description-list / inline-size;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(.kvds-description-list:not([hidden])) {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.kvds-description-list {
+  /* Avoid nested list from inheriting variables set by their parents' breakpoints; */
+  --kvdsc-description-list-stacked-columns: initial;
+  --kvdsc-description-list-item-columns: initial;
+  --kvdsc-description-list-icon-display: initial;
+  --kvdsc-description-list-pair-align: initial;
+  --kvdsc-description-list-column-min-width: initial;
+  --kvdsc-description-list-column-max-width: initial;
+  --kvdsc-description-list-flex-item-basis: initial;
+  --kvdsc-description-list-flex-item-max-width: initial;
+
+  /* Vertical lists share term/description columns unless fluid terms are requested or pairs stack. */
+  &[data-list-orientation='vertical'][data-pair-orientation='horizontal'] {
+    /* The terms column grows to fit the longest term, normally up to 50% of the grid (unless e.g. unbreakable words). 
+    Descriptions use the remaining space, but can shrink if needed. */
+    grid-template-columns: fit-content(50%) minmax(0, 1fr);
+    column-gap: var(--kvdsc-description-list-pair-gap);
+
+    & > .kvds-description-list-item:not([hidden]) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: var(--kvdsc-description-list-item-columns, subgrid);
+      align-content: var(--kvdsc-description-list-pair-align, normal);
+
+      /* Icon pairs use the shared column until the pair breakpoint stacks text pairs;
+         then flex keeps the icon and description together. */
+      &:has(> dt > svg) {
+        display: var(--kvdsc-description-list-icon-display, grid);
+      }
+    }
+  }
+
+  /* Grid aligns columns across rows; Flex wraps pairs according to their content width. */
+  &[data-list-orientation='horizontal'] {
+    justify-content: start;
+
+    &[data-list-wrap-basis='min-width'] {
+      grid-template-columns: var(
+        --kvdsc-description-list-stacked-columns,
+        repeat(auto-fit, minmax(min(100%, var(--kvdsc-description-list-column-min-width)), auto))
+      );
+
+      & > .kvds-description-list-item:not([hidden]) {
+        max-width: var(--kvdsc-description-list-column-max-width, none);
+      }
+    }
+
+    &[data-list-wrap-basis='content'] > .kvds-description-list-item:not([hidden]) {
+      flex: 0 1 var(--kvdsc-description-list-flex-item-basis, auto);
+      min-width: min(100%, var(--kvdsc-description-list-column-min-width));
+      max-width: var(
+        --kvdsc-description-list-flex-item-max-width,
+        var(--kvdsc-description-list-column-max-width, none)
+      );
+    }
+  }
+
+  &[data-list-orientation='vertical'][data-pair-orientation='horizontal'][data-fluid-term-width='true'] {
+    grid-template-columns: minmax(0, 1fr);
+
+    & > .kvds-description-list-item:not([hidden]):has(> dt > svg) {
+      display: flex;
+    }
+
+    & > .kvds-description-list-item:not([hidden], :has(> dt > svg)) {
+      display: grid;
+      grid-template-columns: var(
+        --kvdsc-description-list-item-columns,
+        fit-content(50%) minmax(0, 1fr)
+      );
+      align-content: start;
+    }
+  }
+
+  &[data-pair-orientation='vertical'] {
+    & > .kvds-description-list-item:not([hidden], :has(> dt > svg)) {
+      display: grid;
+      align-content: start;
+    }
+  }
+}
+
+.kvds-description-list-item {
+  line-height: var(--ds-line-height-sm);
+  row-gap: var(--ds-size-2);
+  column-gap: var(--kvdsc-description-list-pair-gap);
+
+  & > dt {
+    font-weight: var(--ds-font-weight-semibold);
+    overflow-wrap: anywhere;
+
+    &:has(> svg) {
+      flex: none;
+      width: 1lh;
+    }
+
+    & > svg {
+      display: block;
+      width: 1lh;
+      height: 1lh;
+    }
+
+    &[data-variant='icon-circle']:has(> svg) {
+      box-sizing: border-box;
+      display: grid;
+      place-items: center;
+      width: var(--kvdsc-description-list-circle-size);
+      height: var(--kvdsc-description-list-circle-size);
+      border-radius: var(--ds-border-radius-full);
+      background: var(--ds-color-neutral-background-tinted);
+      color: var(--ds-color-neutral-text-default);
+    }
+
+    &[data-variant='icon-circle'] > svg {
+      width: var(--kvdsc-description-list-circle-icon-size);
+      height: var(--kvdsc-description-list-circle-icon-size);
+    }
+  }
+
+  & > dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &:has(> dt[data-variant='icon-circle'] > svg) {
+    align-items: center;
+  }
+}
+
+.kvds-description-list[data-color] {
+  & > .kvds-description-list-item > dt[data-variant='icon-circle']:has(> svg) {
+    background: var(--ds-color-background-tinted);
+    color: var(--ds-color-text-default);
+  }
+}

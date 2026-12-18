@@ -1,0 +1,97 @@
+import { Meta, Canvas, Controls, Primary } from '@storybook/addon-docs/blocks';
+import * as DescriptionListStories from './DescriptionList.stories';
+
+<Meta of={DescriptionListStories} />
+
+# DescriptionList
+
+Vi bruker `DescriptionList` til å oppsummere informasjon i en liste som består av par med en ledetekst og en beskrivelse.
+
+<Primary />
+<Controls of={DescriptionListStories.Preview} />
+
+I Controls kan du endre listeorienteringen. For en horisontal liste er parene alltid vertikale, og innstillingene for horisontale par vises bare når de er aktuelle.
+
+**Bruk `DescriptionList` når**
+- du vil presentere nøkkelopplysninger eller metadata som ett eller flere par med en Label og en beskrivelse
+  - Eksempler kan være kontaktinformasjon, produktdetaljer, saksopplysninger og oppsummeringer.
+- du skal oppsummere brukerens svar på slutten av et skjema
+
+**Unngå `DescriptionList` når**
+- du skal presentere større datasett - bruk heller Table – bruk heller [`Table`](/docs/components-table--docs)
+- du skal liste opp innhold som ikke består av par med ledetekst og tilhørende beskrivelse – bruk heller [`List`](/docs/components-list--docs)
+- du skal organisere mye løpende tekst – bruk heller `Heading` og `Paragraph`
+
+## Varianter med eksempler
+
+### Vertikal og horisontal liste
+
+Selve listen kan ha vertikal eller horisontal retning.
+
+<Canvas of={DescriptionListStories.ListOrientation} />
+
+Du kan kombinere horisontal liste med vertikale par, eller bruke vertikal liste med vertikale eller horisontale par. En horisontal liste har alltid term og beskrivelse under hverandre. Som standard flukter parene i samme kolonne mellom radene; hver kolonne tilpasses det bredeste paret i den kolonnen. `listColumnMinWidth` tar en CSS-lengde, for eksempel `250px` som i eksemplet. Standardverdien tilsvarer 350 px ved vanlig rot-skriftstørrelse og skalerer med denne.
+
+<Canvas of={DescriptionListStories.Layouts} />
+
+`listWrapBasis` bestemmer hva som avgjør når et par flyttes til neste rad. Standardverdien `min-width` velger antall kolonner ut fra `listColumnMinWidth`. Kolonnene deler bredde mellom radene, men innhold kan brytes inne i et par når plassen er knapp. Sett `listWrapBasis="content"` for å la hvert pars innhold bestemme bredden før paret flyttes til neste rad. Her står korte opplysninger først og et langt par som element nummer to. Prøv å endre `listWrapBasis` i Controls for å sammenligne. Med `content` kan korte par se ut til å flukte fordi de får samme minstebredde, men dette er ikke garantert mellom radene.
+
+`listColumnMinWidth` setter en minste bredde for hvert par (her `12.5rem`, som tilsvarer 200 px ved vanlig rot-skriftstørrelse). `listColumnMaxWidth` setter en maksgrense som bryter lange tekster (her `500px`). Maksbredden bør være minst like stor som minstebredden. Begge verdiene gjelder uansett valg av `listWrapBasis`, men bare med `min-width` bestemmer minstebredden hvor mange kolonner det er plass til. Du kan også sette `style.maxWidth` på et enkelt `DescriptionList.Item` hvis bare det paret trenger en egen grense.
+
+<Canvas of={DescriptionListStories.ContentSizedColumns} />
+
+## Tilpass til smale flater
+
+Listen tilpasser seg bredden på sin egen container. Som standard går en horisontal liste over til én kolonne under `400` (omtrent 400 px ved vanlig skriftstørrelse). I en vertikal liste stables term og beskrivelse i horisontale par under `300`. Et SVG-ikon blir alltid stående ved siden av beskrivelsen.
+
+<Canvas of={DescriptionListStories.NarrowHorizontal} />
+
+Bruk `listForceVerticalBelow` for å endre listegrensen, eller `pairForceVerticalBelow` for å endre pargrensen i en vertikal liste. Velg mellom 50, 100, …, 700. Verdiene skaleres med brukerens rot-skriftstørrelse.
+
+Endre bredden på visningsområdet for å se hvordan listegrensen virker. En horisontal liste kan få færre kolonner før grensen nås dersom parene trenger mer plass.
+
+<Canvas of={DescriptionListStories.CustomWrapPoints} />
+
+Sett `style.width` på listen for å velge en bredde relativt til forelderen. De responsive grensene måles mot den bredden, ikke mot nettleservinduet.
+
+<Canvas of={DescriptionListStories.PercentageWidth} />
+
+## Juster avstand og bredde
+
+Bruk `gap` for å sette samme avstand mellom parene i begge retninger. Bruk `rowGap` eller `columnGap` for å overstyre én retning. Standardverdiene er `rowGap={3}` og `columnGap={5}`. I en vertikal liste styrer `pairGap` den horisontale avstanden mellom term og beskrivelse og har standardverdi `5`. Når de står under hverandre, er avstanden alltid `--ds-size-2`.
+
+<Canvas of={DescriptionListStories.CustomGaps} />
+
+Termene deler én kolonne, slik at beskrivelsene flukter.
+Sett `fluidTermWidth` i en vertikal liste med horisontale par for at hver beskrivelse skal følge rett etter sin egen term, uten at beskrivelsene flukter mellom parene. `pairGap` er avstanden mellom term og beskrivelse. Smale par stables ved `pairForceVerticalBelow`.
+
+<Canvas of={DescriptionListStories.FluidTermWidth} />
+
+## Bruk ikoner som termer
+
+Legg SVG-ikonet direkte i `DescriptionList.Term`. Ikonet står alltid ved siden av beskrivelsen, også når andre termer stables. Vanlige ikoner er toppjustert og følger tekstfargen. Gi ikonene et tilgjengelig navn, for eksempel med `title="Eiendom"` på ikoner fra `@navikt/aksel-icons`.
+
+<Canvas of={DescriptionListStories.WithIcon} />
+
+Sett `variant="icon-circle"` på `DescriptionList.Term` for å gi SVG-ikonet en tonet sirkel og sentrere det mot beskrivelsen. Sirkelikonet er nøytralt hvis listen ikke har `data-color`, selv inni en farget `Card`. Sett `data-color` på listen for å velge en annen farge. Bruk samme ikonvariant gjennom hele listen.
+
+<Canvas of={DescriptionListStories.CircleColors} />
+
+Som standard bruker sirkelen `--ds-size-10` og ikonet `--ds-size-6`. Juster størrelsene for hele listen med CSS-variablene `--kvdsc-description-list-circle-size` og `--kvdsc-description-list-circle-icon-size`. Eksemplet setter dem med `style` på listen. Du kan også bruke en CSS-klasse:
+
+```css
+.kvds-description-list.storre-ikoner {
+  --kvdsc-description-list-circle-size: var(--ds-size-12);
+  --kvdsc-description-list-circle-icon-size: var(--ds-size-8);
+}
+```
+
+Sett da `className="storre-ikoner"` på `DescriptionList`.
+
+<Canvas of={DescriptionListStories.CustomCircleSizes} />
+
+## Bruk listen i andre komponenter
+
+Du kan legge `DescriptionList` i en `Card` eller `Alert`. Listen beholder den semantiske strukturen og tilpasser seg bredden den får. Den arver også tekstfargen fra komponenten rundt seg.
+
+<Canvas of={DescriptionListStories.InContainers} />
