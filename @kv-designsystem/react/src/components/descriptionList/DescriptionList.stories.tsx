@@ -1,30 +1,45 @@
 import { Buildings2Icon } from '@navikt/aksel-icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
+import { useArgs } from 'storybook/preview-api';
+import { expect } from 'storybook/test';
 import { Alert } from '../alert/Alert';
 import { Card } from '../card/Card';
-import { Divider } from '../divider/Divider';
 import { Tag } from '../tag/Tag';
 import { Heading } from '../typography/heading/Heading';
 import { Paragraph } from '../typography/paragraph/Paragraph';
-import { DescriptionList } from './';
+import { DescriptionList, type DescriptionListProps } from './';
 import { subcomponents } from './docs/subcomponents';
+import { StorySettings } from '../../documentation/_shared/StorySettings';
+import { ToggleGroup } from '../toggleGroup/ToggleGroup';
 
 const meta = {
   component: DescriptionList,
   subcomponents,
-  title: 'Components/DescriptionList',
+  title: 'Komponenter/DescriptionList',
   parameters: { layout: 'padded', controls: { sort: 'none' } },
-  // Storybook groups in docgen prop order, so orientations come first in DescriptionListProps.
+  // Keep the appearance controls after the layout controls in the generated props table.
   argTypes: {
     listOrientation: {
+      options: ['vertical', 'horizontal'],
+      control: { type: 'radio' },
       table: { category: 'Orientering' },
     },
     pairOrientation: {
+      if: { arg: 'listOrientation', eq: 'vertical' },
+      options: ['vertical', 'horizontal'],
+      control: { type: 'radio' },
       table: { category: 'Orientering' },
+    },
+    listWrapBasis: {
+      if: { arg: 'listOrientation', eq: 'horizontal' },
+      options: ['min-width', 'content'],
+      control: { type: 'radio' },
+      table: { category: 'Orientering', defaultValue: { summary: 'min-width' } },
     },
     fluidTermWidth: {
       if: { arg: 'pairOrientation', eq: 'horizontal' },
+      control: { type: 'boolean' },
       table: { category: 'Par', defaultValue: { summary: 'false' } },
     },
     gap: {
@@ -38,11 +53,16 @@ const meta = {
       table: { category: 'Avstand', defaultValue: { summary: '5' } },
     },
     pairGap: {
+      if: { arg: 'listOrientation', eq: 'vertical' },
       table: { category: 'Avstand', defaultValue: { summary: '5' } },
     },
     listColumnMinWidth: {
       if: { arg: 'listOrientation', eq: 'horizontal' },
-      table: { category: 'Listekolonner', defaultValue: { summary: '350' } },
+      table: { category: 'Listekolonner', defaultValue: { summary: 'calc(350rem / 16)' } },
+    },
+    listColumnMaxWidth: {
+      if: { arg: 'listOrientation', eq: 'horizontal' },
+      table: { category: 'Listekolonner' },
     },
     listForceVerticalBelow: {
       if: { arg: 'listOrientation', eq: 'horizontal' },
@@ -52,13 +72,11 @@ const meta = {
       if: { arg: 'pairOrientation', eq: 'horizontal' },
       table: { category: 'Par', defaultValue: { summary: '300' } },
     },
-    termWidth: {
-      if: { arg: 'listOrientation', eq: 'horizontal' },
-      table: { category: 'Par', defaultValue: { summary: '11rem' } },
+    'data-color': {
+      table: { category: 'Utseende' },
     },
-    descriptionMinWidth: {
-      if: { arg: 'listOrientation', eq: 'horizontal' },
-      table: { category: 'Par', defaultValue: { summary: '11rem' } },
+    'data-size': {
+      table: { category: 'Utseende' },
     },
   },
 } satisfies Meta<typeof DescriptionList>;
@@ -68,23 +86,7 @@ type Story = StoryObj<typeof meta>;
 
 const horizontalStackedPairControls = {
   controls: {
-    include: ['gap', 'rowGap', 'columnGap', 'pairGap', 'listColumnMinWidth', 'listForceVerticalBelow'],
-  },
-};
-
-const horizontalSideBySidePairControls = {
-  controls: {
-    include: [
-      'gap',
-      'rowGap',
-      'columnGap',
-      'pairGap',
-      'fluidTermWidth',
-      'termWidth',
-      'descriptionMinWidth',
-      'listForceVerticalBelow',
-      'pairForceVerticalBelow',
-    ],
+    include: ['gap', 'rowGap', 'columnGap', 'listColumnMinWidth', 'listForceVerticalBelow'],
   },
 };
 
@@ -100,43 +102,88 @@ export const Preview: Story = {
     listOrientation: 'vertical',
     pairOrientation: 'horizontal',
   },
-  render: (args) => (
-    <DescriptionList {...args}>
-      <DescriptionList.Item>
-        <DescriptionList.Term>Adresse</DescriptionList.Term>
-        <DescriptionList.Description>Kartverksveien 21, 3507 Hønefoss</DescriptionList.Description>
-      </DescriptionList.Item>
-      <DescriptionList.Item>
-        <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
-        <DescriptionList.Description>38</DescriptionList.Description>
-      </DescriptionList.Item>
-      <DescriptionList.Item>
-        <DescriptionList.Term>Bruksnummer</DescriptionList.Term>
-        <DescriptionList.Description>12</DescriptionList.Description>
-      </DescriptionList.Item>
-      <DescriptionList.Item>
-        <DescriptionList.Term>Kommunenummer</DescriptionList.Term>
-        <DescriptionList.Description>3305</DescriptionList.Description>
-      </DescriptionList.Item>
-      <DescriptionList.Item>
-        <DescriptionList.Term>Eiendomstype</DescriptionList.Term>
-        <DescriptionList.Description>Boligeiendom</DescriptionList.Description>
-      </DescriptionList.Item>
-    </DescriptionList>
-  ),
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+    // Storybook evaluates conditional controls from its args, not from the rendered component.
+    useEffect(() => {
+      if (args.listOrientation === 'horizontal' && args.pairOrientation !== 'vertical') {
+        updateArgs({ pairOrientation: 'vertical' });
+      }
+    }, [args.listOrientation, args.pairOrientation, updateArgs]);
+
+    const {
+      listOrientation,
+      listWrapBasis,
+      pairOrientation,
+      fluidTermWidth,
+      pairForceVerticalBelow,
+      pairGap,
+      listColumnMinWidth,
+      listColumnMaxWidth,
+      listForceVerticalBelow,
+      ...sharedProps
+    } = args;
+    const listProps: DescriptionListProps =
+      listOrientation === 'horizontal'
+        ? {
+            ...sharedProps,
+            listOrientation,
+            listWrapBasis,
+            listColumnMinWidth,
+            listColumnMaxWidth,
+            listForceVerticalBelow,
+          }
+        : pairOrientation === 'vertical'
+          ? { ...sharedProps, listOrientation: 'vertical', pairOrientation, pairGap }
+          : {
+              ...sharedProps,
+              listOrientation: 'vertical',
+              pairOrientation: 'horizontal',
+              pairGap,
+              fluidTermWidth,
+              pairForceVerticalBelow,
+            };
+
+    return (
+      <DescriptionList {...listProps}>
+        <DescriptionList.Item>
+          <DescriptionList.Term>Adresse</DescriptionList.Term>
+          <DescriptionList.Description>
+            Kartverksveien 21, 3507 Hønefoss
+          </DescriptionList.Description>
+        </DescriptionList.Item>
+        <DescriptionList.Item>
+          <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
+          <DescriptionList.Description>38</DescriptionList.Description>
+        </DescriptionList.Item>
+        <DescriptionList.Item>
+          <DescriptionList.Term>Bruksnummer</DescriptionList.Term>
+          <DescriptionList.Description>12</DescriptionList.Description>
+        </DescriptionList.Item>
+        <DescriptionList.Item>
+          <DescriptionList.Term>Kommunenummer</DescriptionList.Term>
+          <DescriptionList.Description>3305</DescriptionList.Description>
+        </DescriptionList.Item>
+        <DescriptionList.Item>
+          <DescriptionList.Term>Eiendomstype</DescriptionList.Term>
+          <DescriptionList.Description>Boligeiendom</DescriptionList.Description>
+        </DescriptionList.Item>
+      </DescriptionList>
+    );
+  },
 };
 
 const layouts = [
-  { title: 'Par og innhold under hverandre', listOrientation: 'vertical', pairOrientation: 'vertical' },
+  {
+    title: 'Par og innhold under hverandre',
+    listOrientation: 'vertical',
+    pairOrientation: 'vertical',
+  },
   {
     title: 'Par i kolonner, innhold under hverandre',
     listOrientation: 'horizontal',
     pairOrientation: 'vertical',
-  },
-  {
-    title: 'Par i kolonner, innhold ved siden av hverandre',
-    listOrientation: 'horizontal',
-    pairOrientation: 'horizontal',
+    listColumnMinWidth: '250px',
   },
 ] as const;
 
@@ -153,7 +200,7 @@ export const Layouts: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--ds-size-6)' }}>
-      {layouts.map(({ title, listOrientation, pairOrientation }) => (
+      {layouts.map(({ title, ...layoutProps }) => (
         <section
           key={title}
           style={{
@@ -166,19 +213,13 @@ export const Layouts: Story = {
           </Heading>
           <div style={{ ...exampleTagsStyle, marginTop: 'var(--ds-size-2)' }}>
             <Tag data-color="neutral" data-size="sm" variant="outline">
-              listOrientation="{listOrientation}"
+              listOrientation="{layoutProps.listOrientation}"
             </Tag>
             <Tag data-color="neutral" data-size="sm" variant="outline">
-              pairOrientation="{pairOrientation}"
+              pairOrientation="{layoutProps.pairOrientation}"
             </Tag>
           </div>
-          <DescriptionList
-            listOrientation={listOrientation}
-            pairOrientation={pairOrientation}
-            listColumnMinWidth={
-              listOrientation === 'horizontal' && pairOrientation === 'vertical' ? 250 : undefined
-            }
-          >
+          <DescriptionList {...layoutProps}>
             {layoutItems.map(({ term, description }) => (
               <DescriptionList.Item key={term}>
                 <DescriptionList.Term>{term}</DescriptionList.Term>
@@ -192,11 +233,152 @@ export const Layouts: Story = {
   ),
 };
 
+export const ContentSizedColumns: Story = {
+  args: {
+    listOrientation: 'horizontal',
+    listWrapBasis: 'content',
+    listColumnMinWidth: '12.5rem',
+    listColumnMaxWidth: '500px',
+  },
+  parameters: {
+    controls: { include: ['listWrapBasis', 'listColumnMinWidth', 'listColumnMaxWidth', 'columnGap'] },
+  },
+  render: (args) => (
+    <DescriptionList {...args} style={{ maxWidth: '60rem' }}>
+      <DescriptionList.Item>
+        <DescriptionList.Term>Status</DescriptionList.Term>
+        <DescriptionList.Description>Aktiv</DescriptionList.Description>
+      </DescriptionList.Item>
+      <DescriptionList.Item>
+        <DescriptionList.Term>Beskrivelse av eiendommen</DescriptionList.Term>
+        <DescriptionList.Description>
+          Eiendommen omfatter flere bygninger og tilhørende uteområder.
+        </DescriptionList.Description>
+      </DescriptionList.Item>
+      <DescriptionList.Item>
+        <DescriptionList.Term>Ansvarlig enhet</DescriptionList.Term>
+        <DescriptionList.Description>
+          Eiendomsinformasjonen registreres og forvaltes av Kartverket.
+        </DescriptionList.Description>
+      </DescriptionList.Item>
+      <DescriptionList.Item>
+        <DescriptionList.Term>Type</DescriptionList.Term>
+        <DescriptionList.Description>Bolig</DescriptionList.Description>
+      </DescriptionList.Item>
+    </DescriptionList>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const [first, second] = canvasElement.querySelectorAll('.kvds-description-list-item');
+    const list = canvasElement.querySelector('.kvds-description-list');
+    if (!first || !second || !list)
+      throw new Error('DescriptionList or its items are missing');
+
+    const previousWidth = canvasElement.style.width;
+    try {
+      canvasElement.style.width = '60rem';
+      await expect(list).toHaveAttribute('data-list-wrap-basis', args.listWrapBasis ?? 'min-width');
+      await expect(second.getBoundingClientRect().top).toBe(first.getBoundingClientRect().top);
+      await expect(first.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+        12.5 * parseFloat(getComputedStyle(document.documentElement).fontSize) - 1,
+      );
+      await expect(second.getBoundingClientRect().width).toBeLessThanOrEqual(500);
+      canvasElement.style.width = '40rem';
+      if ((args.listWrapBasis ?? 'min-width') === 'min-width') {
+        await expect(second.getBoundingClientRect().top).toBe(first.getBoundingClientRect().top);
+      } else {
+        await expect(second.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+          first.getBoundingClientRect().bottom,
+        );
+      }
+
+      canvasElement.style.width = '20rem';
+      await expect(first.getBoundingClientRect().left).toBe(second.getBoundingClientRect().left);
+      await expect(first.getBoundingClientRect().width).toBeCloseTo(
+        list.getBoundingClientRect().width,
+        0,
+      );
+      await expect(first.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        second.getBoundingClientRect().top,
+      );
+    } finally {
+      canvasElement.style.width = previousWidth;
+    }
+  },
+};
+
+export const ListOrientation: Story = {
+  args: { listOrientation: 'vertical' },
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+    const orientationProps: DescriptionListProps =
+      args.listOrientation === 'horizontal'
+        ? { listOrientation: 'horizontal', listColumnMinWidth: '15.625rem' }
+        : {
+            listOrientation: 'vertical',
+            pairOrientation: 'horizontal',
+            pairGap: 3,
+            fluidTermWidth: false,
+          };
+
+    return (
+      <>
+        <StorySettings>
+          <ToggleGroup
+            aria-label="Listeorientering"
+            value={args.listOrientation}
+            onChange={(value) => {
+              if (value !== 'vertical' && value !== 'horizontal') {
+                throw new Error(`Ukjent listeorientering: ${value}`);
+              }
+              updateArgs({ listOrientation: value });
+            }}
+          >
+            <ToggleGroup.Item value="vertical">Vertikal</ToggleGroup.Item>
+            <ToggleGroup.Item value="horizontal">Horisontal</ToggleGroup.Item>
+          </ToggleGroup>
+        </StorySettings>
+        <DescriptionList {...orientationProps} rowGap={4}>
+          <DescriptionList.Item>
+            <DescriptionList.Term>Navn</DescriptionList.Term>
+            <DescriptionList.Description>Ola Nordmann</DescriptionList.Description>
+          </DescriptionList.Item>
+          <DescriptionList.Item>
+            <DescriptionList.Term>E-post</DescriptionList.Term>
+            <DescriptionList.Description>ola.nordmann@eksempel.no</DescriptionList.Description>
+          </DescriptionList.Item>
+          <DescriptionList.Item>
+            <DescriptionList.Term>Telefon</DescriptionList.Term>
+            <DescriptionList.Description>999 99 999</DescriptionList.Description>
+          </DescriptionList.Item>
+          <DescriptionList.Item>
+            <DescriptionList.Term>Adresse</DescriptionList.Term>
+            <DescriptionList.Description>Eksempelgata 21C</DescriptionList.Description>
+          </DescriptionList.Item>
+        </DescriptionList>
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const list = canvasElement.querySelector('dl');
+
+    await userEvent.click(canvas.getByRole('radio', { name: 'Horizontal' }));
+    await expect(list).toHaveAttribute('data-list-orientation', 'horizontal');
+    await expect(list).toHaveAttribute('data-list-wrap-basis', 'min-width');
+    await expect(list).toHaveAttribute('data-pair-orientation', 'vertical');
+    await expect(list).not.toHaveAttribute('data-pair-force-vertical-below');
+
+    await userEvent.click(canvas.getByRole('radio', { name: 'Vertical' }));
+    await expect(list).toHaveAttribute('data-list-orientation', 'vertical');
+    await expect(list).toHaveAttribute('data-pair-orientation', 'horizontal');
+    await expect(list).toHaveAttribute('data-pair-force-vertical-below', '300');
+  },
+};
+
 export const FluidTermWidth: Story = {
-  args: { listOrientation: 'horizontal', pairOrientation: 'horizontal', fluidTermWidth: true },
+  args: { listOrientation: 'vertical', pairOrientation: 'horizontal', fluidTermWidth: true },
   parameters: {
     controls: {
-      include: ['listColumnMinWidth', ...horizontalSideBySidePairControls.controls.include],
+      include: ['fluidTermWidth', 'pairGap', 'pairForceVerticalBelow'],
     },
   },
   render: (args, { viewMode, initialArgs }) => (
@@ -222,8 +404,8 @@ export const FluidTermWidth: Story = {
 };
 
 export const NarrowHorizontal: Story = {
-  args: { listOrientation: 'horizontal', pairOrientation: 'horizontal' },
-  parameters: horizontalSideBySidePairControls,
+  args: { listOrientation: 'horizontal', pairOrientation: 'vertical' },
+  parameters: horizontalStackedPairControls,
   render: (args, { viewMode, initialArgs }) => {
     const exampleArgs = viewMode === 'docs' ? initialArgs : args;
     return (
@@ -258,69 +440,32 @@ export const NarrowHorizontal: Story = {
 };
 
 export const CustomWrapPoints: Story = {
-  args: { listOrientation: 'horizontal', pairOrientation: 'horizontal' },
+  args: { listOrientation: 'horizontal', pairOrientation: 'vertical' },
   parameters: {
-    controls: { include: ['listForceVerticalBelow', 'pairForceVerticalBelow'] },
+    controls: { include: ['listForceVerticalBelow'] },
   },
   render: (args, { viewMode, initialArgs }) => {
     const exampleArgs = viewMode === 'docs' ? initialArgs : args;
     return (
-      <div style={{ display: 'grid', gap: '1rem' }}>
-        <div style={{ width: 'min(100%, 55rem)' }}>
-          <div style={exampleTagsStyle}>
-            <Tag data-color="neutral" data-size="sm" variant="outline">
-              listOrientation="{exampleArgs.listOrientation ?? 'horizontal'}"
-            </Tag>
-            <Tag data-color="neutral" data-size="sm" variant="outline">
-              pairForceVerticalBelow={exampleArgs.pairForceVerticalBelow ?? 500}
-            </Tag>
-            <Tag data-color="neutral" data-size="sm" variant="outline">
-              listForceVerticalBelow={exampleArgs.listForceVerticalBelow ?? 400}
-            </Tag>
-          </div>
-          <DescriptionList
-            {...exampleArgs}
-            listOrientation={exampleArgs.listOrientation ?? 'horizontal'}
-            pairForceVerticalBelow={exampleArgs.pairForceVerticalBelow ?? 500}
-          >
-            <DescriptionList.Item>
-              <DescriptionList.Term>Adresse</DescriptionList.Term>
-              <DescriptionList.Description>Kartverksveien 21</DescriptionList.Description>
-            </DescriptionList.Item>
-            <DescriptionList.Item>
-              <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
-              <DescriptionList.Description>38</DescriptionList.Description>
-            </DescriptionList.Item>
-          </DescriptionList>
+      <div style={{ width: 'min(100%, 55rem)' }}>
+        <div style={exampleTagsStyle}>
+          <Tag data-color="neutral" data-size="sm" variant="outline">
+            listOrientation="{exampleArgs.listOrientation ?? 'horizontal'}"
+          </Tag>
+          <Tag data-color="neutral" data-size="sm" variant="outline">
+            listForceVerticalBelow={exampleArgs.listForceVerticalBelow ?? 400}
+          </Tag>
         </div>
-        <Divider />
-        <div style={{ width: 'min(100%, 55rem)' }}>
-          <div style={exampleTagsStyle}>
-            <Tag data-color="neutral" data-size="sm" variant="outline">
-              listOrientation="{exampleArgs.listOrientation ?? 'horizontal'}"
-            </Tag>
-            <Tag data-color="neutral" data-size="sm" variant="outline">
-              listForceVerticalBelow={exampleArgs.listForceVerticalBelow ?? 500}
-            </Tag>
-            <Tag data-color="neutral" data-size="sm" variant="outline">
-              pairForceVerticalBelow={exampleArgs.pairForceVerticalBelow ?? 300}
-            </Tag>
-          </div>
-          <DescriptionList
-            {...exampleArgs}
-            listOrientation={exampleArgs.listOrientation ?? 'horizontal'}
-            listForceVerticalBelow={exampleArgs.listForceVerticalBelow ?? 500}
-          >
-            <DescriptionList.Item>
-              <DescriptionList.Term>Adresse</DescriptionList.Term>
-              <DescriptionList.Description>Kartverksveien 21</DescriptionList.Description>
-            </DescriptionList.Item>
-            <DescriptionList.Item>
-              <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
-              <DescriptionList.Description>38</DescriptionList.Description>
-            </DescriptionList.Item>
-          </DescriptionList>
-        </div>
+        <DescriptionList {...exampleArgs}>
+          <DescriptionList.Item>
+            <DescriptionList.Term>Adresse</DescriptionList.Term>
+            <DescriptionList.Description>Kartverksveien 21</DescriptionList.Description>
+          </DescriptionList.Item>
+          <DescriptionList.Item>
+            <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
+            <DescriptionList.Description>38</DescriptionList.Description>
+          </DescriptionList.Item>
+        </DescriptionList>
       </div>
     );
   },
@@ -337,14 +482,10 @@ export const PercentageWidth: Story = {
           listOrientation="horizontal"
         </Tag>
         <Tag data-color="neutral" data-size="sm" variant="outline">
-          pairOrientation="horizontal"
+          pairOrientation="vertical"
         </Tag>
       </div>
-      <DescriptionList
-        listOrientation="horizontal"
-        pairOrientation="horizontal"
-        style={{ width: '50%' }}
-      >
+      <DescriptionList listOrientation="horizontal" style={{ width: '50%' }}>
         <DescriptionList.Item>
           <DescriptionList.Term>Adresse</DescriptionList.Term>
           <DescriptionList.Description>
@@ -358,6 +499,12 @@ export const PercentageWidth: Story = {
       </DescriptionList>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('dl')).toHaveAttribute(
+      'data-pair-orientation',
+      'vertical',
+    );
+  },
 };
 
 export const WithIcon: Story = {
@@ -499,17 +646,8 @@ export const CustomGaps: Story = {
           <Tag data-color="neutral" data-size="sm" variant="outline">
             columnGap=8
           </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            pairGap=4
-          </Tag>
         </div>
-        <DescriptionList
-          listOrientation="horizontal"
-          pairOrientation="horizontal"
-          gap={6}
-          columnGap={8}
-          pairGap={4}
-        >
+        <DescriptionList listOrientation="horizontal" gap={6} columnGap={8}>
           <DescriptionList.Item>
             <DescriptionList.Term>Adresse</DescriptionList.Term>
             <DescriptionList.Description>Kartverksveien 21</DescriptionList.Description>
@@ -522,65 +660,6 @@ export const CustomGaps: Story = {
       </div>
     </div>
   ),
-};
-
-export const CustomPairWidths: Story = {
-  args: {
-    listOrientation: 'horizontal',
-    pairOrientation: 'horizontal',
-    pairGap: 14,
-    termWidth: '10rem',
-    descriptionMinWidth: '12rem',
-  },
-  parameters: horizontalSideBySidePairControls,
-  render: (args, { viewMode, initialArgs }) => {
-    const exampleArgs = viewMode === 'docs' ? initialArgs : args;
-    return (
-      <div style={{ width: 'min(100%, 50rem)' }}>
-        <div style={exampleTagsStyle}>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            listOrientation="{exampleArgs.listOrientation ?? 'vertical'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            pairOrientation="{exampleArgs.pairOrientation ?? 'horizontal'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            termWidth="{exampleArgs.termWidth ?? '11rem'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            descriptionMinWidth="{exampleArgs.descriptionMinWidth ?? '11rem'}"
-          </Tag>
-          <Tag data-color="neutral" data-size="sm" variant="outline">
-            pairGap={exampleArgs.pairGap ?? 5}
-          </Tag>
-        </div>
-        <DescriptionList {...exampleArgs}>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Adresse</DescriptionList.Term>
-            <DescriptionList.Description>
-              Kartverksveien 21, 3507 Hønefoss
-            </DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Gårdsnummer</DescriptionList.Term>
-            <DescriptionList.Description>38</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Bruksnummer</DescriptionList.Term>
-            <DescriptionList.Description>12</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Kommunenummer</DescriptionList.Term>
-            <DescriptionList.Description>3305</DescriptionList.Description>
-          </DescriptionList.Item>
-          <DescriptionList.Item>
-            <DescriptionList.Term>Eiendomstype</DescriptionList.Term>
-            <DescriptionList.Description>Boligeiendom</DescriptionList.Description>
-          </DescriptionList.Item>
-        </DescriptionList>
-      </div>
-    );
-  },
 };
 
 export const InContainers: Story = {

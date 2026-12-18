@@ -43,8 +43,10 @@ body {
 span the full width of the view. We need to override Storybook's !important rule */
 .sbdocs .docs-story:has(.kv-story-settings),
 .sbdocs-preview.docs-story-settings .docs-story {
+  padding: 0;
+
   .innerZoomElementWrapper > div:first-child {
-    border-inline: none !important;
+    border: none !important;
   }
 }
 

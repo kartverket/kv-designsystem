@@ -13,24 +13,14 @@ const output = path.resolve(
    CSS cannot put an attribute value or custom property in a container condition, so each supported
    width needs a query paired with the matching data attribute. rem keeps the thresholds font-scalable. */
 function generateRules(): string {
-  /* The list threshold stacks items; the pair threshold stacks text within each item.
-     Generate all list rules before pair rules so the pair layout wins at any combination of thresholds. */
+  /* The list threshold stacks items; the pair threshold stacks text within vertical lists. */
   const listRules = descriptionListBreakpointWidths
     .map(
       (width) => `@container kvds-description-list (width < calc(${width}rem / 16)) {
   .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal'] {
     --kvdsc-description-list-stacked-columns: minmax(0, 1fr);
-    --kvdsc-description-list-item-column: 1 / -1;
-    --kvdsc-description-list-icon-display: grid;
-  }
-
-  .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal']:where(:not([data-fluid-term-width='true'])) {
-    --kvdsc-description-list-item-columns: subgrid;
-  }
-
-  .kvds-description-list[data-list-force-vertical-below='${width}'][data-list-orientation='horizontal'][data-pair-orientation='horizontal']:where(:not([data-fluid-term-width='true'])) {
-    grid-template-columns: fit-content(50%) minmax(0, 1fr);
-    column-gap: var(--kvdsc-description-list-pair-gap);
+    --kvdsc-description-list-flex-item-basis: 100%;
+    --kvdsc-description-list-flex-item-max-width: 100%;
   }
 }`,
     )

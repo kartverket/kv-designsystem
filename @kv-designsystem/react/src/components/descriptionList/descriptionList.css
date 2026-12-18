@@ -3,8 +3,6 @@
   --kvdsc-description-list-circle-size: var(--ds-size-10);
   --kvdsc-description-list-circle-icon-size: var(--ds-size-6);
   --kvdsc-description-list-pair-gap: var(--ds-size-5);
-  --kvdsc-description-list-term-width: 11rem;
-  --kvdsc-description-list-description-min-width: 11rem;
   container: kvds-description-list / inline-size;
   min-width: 0;
   max-width: 100%;
@@ -20,11 +18,13 @@
   /* Avoid nested list from inheriting variables set by their parents' breakpoints; */
   --kvdsc-description-list-stacked-columns: initial;
   --kvdsc-description-list-item-columns: initial;
-  --kvdsc-description-list-item-column: initial;
   --kvdsc-description-list-icon-display: initial;
   --kvdsc-description-list-pair-align: initial;
+  --kvdsc-description-list-column-min-width: initial;
+  --kvdsc-description-list-column-max-width: initial;
+  --kvdsc-description-list-flex-item-basis: initial;
+  --kvdsc-description-list-flex-item-max-width: initial;
 
-  /* Stacks items vertically.*/
   /* Vertical lists share term/description columns unless fluid terms are requested or pairs stack. */
   &[data-list-orientation='vertical'][data-pair-orientation='horizontal'] {
     /* The terms column grows to fit the longest term, normally up to 50% of the grid (unless e.g. unbreakable words). 
@@ -38,80 +38,43 @@
       grid-template-columns: var(--kvdsc-description-list-item-columns, subgrid);
       align-content: var(--kvdsc-description-list-pair-align, normal);
 
-      /* When list items stack, but pairs stay horizontal, use subgrid for icon pairs too.
-      Descriptions will align in their shared column, even if this leaves space after the icon.
-      When text pairs stack, switch icon pairs to flex to keep icon and description close together. */
+      /* Icon pairs use the shared column until the pair breakpoint stacks text pairs;
+         then flex keeps the icon and description together. */
       &:has(> dt > svg) {
         display: var(--kvdsc-description-list-icon-display, grid);
       }
     }
-
-    /* & > .kvds-description-list-item {
-      column-gap: inherit;
-    } */
   }
 
-  /* Horizontal lists follow Grid's columns until the list breakpoint stacks their items. */
+  /* Grid aligns columns across rows; Flex wraps pairs according to their content width. */
   &[data-list-orientation='horizontal'] {
-    &[data-item-min-width] {
+    justify-content: start;
+
+    &[data-list-wrap-basis='min-width'] {
       grid-template-columns: var(
         --kvdsc-description-list-stacked-columns,
-        repeat(auto-fit, minmax(min(100%, var(--kvdsc-layout-item-min-width)), 1fr))
+        repeat(auto-fit, minmax(min(100%, var(--kvdsc-description-list-column-min-width)), auto))
       );
+
+      & > .kvds-description-list-item:not([hidden]) {
+        max-width: var(--kvdsc-description-list-column-max-width, none);
+      }
     }
 
-    &[data-pair-orientation='horizontal']:not([data-fluid-term-width='true']) {
-      --kvdsc-layout-item-min-width: calc(
-        var(--kvdsc-description-list-term-width) +
-          var(--kvdsc-description-list-description-min-width) +
-          var(--kvdsc-description-list-pair-gap)
+    &[data-list-wrap-basis='content'] > .kvds-description-list-item:not([hidden]) {
+      flex: 0 1 var(--kvdsc-description-list-flex-item-basis, auto);
+      min-width: min(100%, var(--kvdsc-description-list-column-min-width));
+      max-width: var(
+        --kvdsc-description-list-flex-item-max-width,
+        var(--kvdsc-description-list-column-max-width, none)
       );
-
-      /* The list breakpoint spans each item across both columns; the pair breakpoint stacks its text. */
-      & > .kvds-description-list-item:not([hidden]) {
-        grid-column: var(--kvdsc-description-list-item-column, auto);
-      }
-
-      /* A stacked list uses subgrid for icons until the pair breakpoint switches them back to flex. */
-      & > .kvds-description-list-item:not([hidden]):has(> dt > svg) {
-        display: var(--kvdsc-description-list-icon-display, flex);
-        grid-template-columns: var(--kvdsc-description-list-item-columns, none);
-      }
-
-      & > .kvds-description-list-item:not([hidden], :has(> dt > svg)) {
-        --kvdsc-description-list-term-available-width: max(
-          0px,
-          calc(
-            100% - var(--kvdsc-description-list-description-min-width) -
-              var(--kvdsc-description-list-pair-gap)
-          )
-        );
-
-        display: grid;
-        grid-template-columns: var(
-          --kvdsc-description-list-item-columns,
-          min(
-              var(--kvdsc-description-list-term-width),
-              var(--kvdsc-description-list-term-available-width)
-            )
-            minmax(0, 1fr)
-        );
-        align-content: start;
-      }
     }
   }
 
-  &[data-pair-orientation='horizontal'][data-fluid-term-width='true'] {
-    &[data-list-orientation='vertical'] {
-      grid-template-columns: minmax(0, 1fr);
+  &[data-list-orientation='vertical'][data-pair-orientation='horizontal'][data-fluid-term-width='true'] {
+    grid-template-columns: minmax(0, 1fr);
 
-      & > .kvds-description-list-item:not([hidden]):has(> dt > svg) {
-        display: flex;
-      }
-    }
-
-    &[data-list-orientation='horizontal']
-      > .kvds-description-list-item:not([hidden]):has(> dt > svg) {
+    & > .kvds-description-list-item:not([hidden]):has(> dt > svg) {
       display: flex;
     }
 
