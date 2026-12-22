@@ -11,13 +11,13 @@
     "check": "npm run build -- --check && npm test"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/node": "26.6.11",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "26.6.12",
     "@typescript/typescript6": "6.0.2",
     "esbuild": "0.28.2",
     "remark-mdx": "3.1.1",
     "remark-parse": "11.0.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "unified": "11.0.5",
     "unist-util-visit": "5.2.0",
     "zod": "4.6.7"
